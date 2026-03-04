@@ -127,10 +127,15 @@ def _og_profile_url(username: str) -> str:
 # ── App lifespan ───────────────────────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    print(" Database ready")
+    try:
+        Base.metadata.create_all(bind=engine)
+        print("✅ Database ready")
+    except Exception as e:
+        print(f"❌ DB ERROR: {repr(str(e))}")
+        db_url = os.getenv("DATABASE_URL", "NOT SET")
+        print(f"❌ DB URL starts with: {db_url[:30]}...")
+        raise
     yield
-
 
 # ── CORS origins ──────────────────────────────────────────────────────────────
 # Pull the production origin from settings; always include localhost for dev.
