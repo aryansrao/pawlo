@@ -1,13 +1,10 @@
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from dotenv import load_dotenv
-import os
-
-load_dotenv()
+from config import settings
 
 # Supabase PostgreSQL (prod) or SQLite (dev)
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./pawlo.db")
+DATABASE_URL = settings.DATABASE_URL
 
 # Fix for Render/Heroku postgres:// → postgresql://
 if DATABASE_URL.startswith("postgres://"):
