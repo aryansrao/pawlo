@@ -35,7 +35,7 @@ def migrate():
             if "duplicate column" in str(e):
                 print(f"⏭  {table}.{col} already exists — skipping")
             else:
-                print(f"❌ {table}.{col}: {e}")
+                print(f" {table}.{col}: {e}")
 
     # Create otp_records table if not exists
     cur.execute("""

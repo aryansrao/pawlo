@@ -129,11 +129,11 @@ def _og_profile_url(username: str) -> str:
 async def lifespan(app: FastAPI):
     try:
         Base.metadata.create_all(bind=engine)
-        print("✅ Database ready")
+        print("Database ready")
     except Exception as e:
-        print(f"❌ DB ERROR: {repr(str(e))}")
+        print(f"DB ERROR: {repr(str(e))}")
         db_url = os.getenv("DATABASE_URL", "NOT SET")
-        print(f"❌ DB URL starts with: {db_url[:30]}...")
+        print(f"DB URL starts with: {db_url[:30]}...")
         raise
     yield
 
