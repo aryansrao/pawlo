@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     SITE_TWITTER: str = "@pawloapp"
     SITE_LOCALE: str = "en_US"
     DEFAULT_OG_IMAGE: str = ""
+    GOOGLE_SITE_VERIFICATION: str = "X575claAMZN3Q-coDw9ybMTzkM3I8hkgEvaboLcjmN8"
+    YANDEX_SITE_VERIFICATION: str = "8d7819d5aca88c6d"
+    BING_SITE_VERIFICATION: str = "D3229D45E46750A11E49758526DA4D7B"
+    GA_MEASUREMENT_ID: str = ""
 
     # Email — Resend (resend.com, free tier: 3000 emails/month)
     RESEND_API_KEY: str = ""     # re_xxxxxxxxxxxx from resend.com/api-keys

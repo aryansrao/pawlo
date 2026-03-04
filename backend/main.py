@@ -55,6 +55,26 @@ def _build_seo_head(*, title, description, url, image=None, og_type="website",
     ld_block  = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False, separators=(",",":"))}</script>' if json_ld else ""
     kw_block  = f'<meta name="keywords" content="{html.escape(", ".join(t for t in (article_tags or [])[:15] if t))}"/>' if article_tags else ""
     mod_block = f'<meta property="article:modified_time" content="{html.escape(modified)}"/>' if modified else ""
+    verify_block = (
+        f'<meta name="google-site-verification" content="{html.escape(settings.GOOGLE_SITE_VERIFICATION)}"/>'
+        if settings.GOOGLE_SITE_VERIFICATION else ""
+    )
+    yandex_verify_block = (
+        f'<meta name="yandex-verification" content="{html.escape(settings.YANDEX_SITE_VERIFICATION)}"/>'
+        if settings.YANDEX_SITE_VERIFICATION else ""
+    )
+    bing_verify_block = (
+        f'<meta name="msvalidate.01" content="{html.escape(settings.BING_SITE_VERIFICATION)}"/>'
+        if settings.BING_SITE_VERIFICATION else ""
+    )
+    ga_block = ""
+    if settings.GA_MEASUREMENT_ID:
+        ga_id = html.escape(settings.GA_MEASUREMENT_ID)
+        ga_block = (
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga_id}"></script>'
+            f'<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}'
+            f"gtag('js', new Date());gtag('config', '{ga_id}');</script>"
+        )
 
     return f"""<title>{t_safe}</title>
 <meta name="description" content="{d_safe}"/>
@@ -62,6 +82,9 @@ def _build_seo_head(*, title, description, url, image=None, og_type="website",
 <link rel="canonical" href="{u_safe}"/>
 <meta name="robots" content="{robots}"/>
 <meta name="author" content="{html.escape(site)}"/>
+{verify_block}
+{yandex_verify_block}
+{bing_verify_block}
 <meta property="og:site_name" content="{html.escape(site)}"/>
 <meta property="og:type" content="{og_type}"/>
 <meta property="og:title" content="{html.escape(full_t[:95])}"/>
@@ -80,6 +103,7 @@ def _build_seo_head(*, title, description, url, image=None, og_type="website",
 <meta name="twitter:description" content="{d_safe}"/>
 <meta name="twitter:image" content="{i_safe}"/>
 <meta name="twitter:image:alt" content="{html.escape(title[:100])}"/>
+{ga_block}
 {ld_block}"""
 
 
