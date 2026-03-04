@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>Sign In — Pawlo</title>
+  <link rel="icon" href="/static/favicon.png" type="image/png"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <meta name="theme-color" content="#ff6b35"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Pawlo"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="apple-touch-icon" href="/static/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    :root{--bg:#f5f5f7;--white:#fff;--border:#ebebeb;--text:#111;--text2:#888;--text3:#bbb;--accent:#ff6b35;--font:'Outfit',sans-serif}
+    html,body{height:100%;background:#fff}
+    body{font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+
+    /* Auth layout */
+    .auth-wrap{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:var(--bg)}
+    .auth-box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:32px 24px;box-shadow:0 8px 40px rgba(0,0,0,.08)}
+    .auth-logo{display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+    .auth-title{font-size:24px;font-weight:700;text-align:center;letter-spacing:-.4px}
+    .auth-sub{font-size:13px;color:var(--text2);text-align:center;margin-top:4px;margin-bottom:24px}
+    .auth-input{width:100%;height:48px;background:var(--bg);border:none;border-radius:14px;padding:0 16px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;margin-bottom:12px;transition:background .15s}
+    .auth-input:focus{background:#e8e8e8}
+    .auth-btn{width:100%;height:52px;border-radius:16px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
+    .auth-btn:hover{background:var(--accent)}
+    .auth-btn:disabled{opacity:.6;cursor:not-allowed}
+    .auth-link{text-align:center;font-size:13px;color:var(--text2);margin-top:16px;cursor:pointer}
+    .auth-link a{color:var(--text);font-weight:600;text-decoration:none}
+    .auth-link span{color:var(--text);font-weight:600;cursor:pointer}
+    .auth-err{background:#fff0f0;border:1px solid #ffc0c0;border-radius:10px;padding:10px 14px;font-size:13px;color:#d00;margin-bottom:12px;display:none;line-height:1.5}
+    .auth-success{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;font-size:13px;color:#166534;margin-bottom:12px;display:none}
+    .auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0}
+    .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+    .auth-divider span{font-size:12px;color:var(--text3);white-space:nowrap}
+    .auth-btn-ghost{width:100%;height:52px;border-radius:16px;background:var(--bg);color:var(--text);border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
+    .auth-btn-ghost:hover{background:#e8e8e8}
+    .auth-forgot{text-align:right;font-size:13px;color:var(--accent);font-weight:500;cursor:pointer;margin-top:-4px;margin-bottom:12px}
+    .otp-inputs{position:relative;display:flex;gap:8px;justify-content:center;margin-bottom:20px;width:100%}
+    .otp-boxes{display:flex;gap:8px;justify-content:center;width:100%;pointer-events:none}
+    .otp-box{flex:1;min-width:0;max-width:52px;height:58px;border-radius:14px;background:var(--bg);border:2px solid transparent;font-family:var(--font);font-size:22px;font-weight:700;text-align:center;color:var(--text);line-height:58px;transition:all .15s;box-sizing:border-box}
+    .otp-box.filled{border-color:var(--border)}
+    .otp-box.active{background:#e8e8e8;border-color:var(--accent)}
+    .otp-real{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:text;font-size:16px;border:none;background:transparent;outline:none}
+    .otp-resend{text-align:center;font-size:13px;color:var(--text2);margin-top:4px}
+    .otp-resend span{color:var(--accent);font-weight:600;cursor:pointer}
+    .otp-resend span.disabled{color:var(--text3);cursor:default}
+    .auth-back{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:20px;width:fit-content;border:none;background:none;font-family:var(--font);padding:0}
+    .auth-back:hover{color:var(--text)}
+    .auth-back svg{width:14px;height:14px}
+    .screen{display:none}
+    .screen.active{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:var(--bg)}
+  </style>
+</head>
+<body>
+
+<!-- ① Login -->
+<div class="screen active" id="login-screen">
+  <div class="auth-box">
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Welcome to Pawlo</div>
+    <div class="auth-sub">Sign in to find your companion</div>
+    <div class="auth-err" id="login-err"></div>
+    <input class="auth-input" type="text" placeholder="Email or username" id="li-id" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <input class="auth-input" type="password" placeholder="Password" id="li-pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <div class="auth-forgot" onclick="showScreen('forgot')">Forgot password?</div>
+    <button class="auth-btn" id="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="auth-divider"><span>or</span></div>
+    <button class="auth-btn-ghost" onclick="showScreen('loginotp')">Sign in with Email OTP</button>
+    <div class="auth-link" style="margin-top:16px">No account? <a href="/register">Register</a></div>
+  </div>
+</div>
+
+<!-- ② Forgot password – enter email/username -->
+<div class="screen" id="forgot-screen">
+  <div class="auth-box">
+    <button class="auth-back" onclick="showScreen('login')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back</button>
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Forgot password?</div>
+    <div class="auth-sub">Enter your email or username and we'll send a reset code</div>
+    <div class="auth-err" id="forgot-err"></div>
+    <input class="auth-input" type="text" placeholder="Email or username" id="forgot-id" onkeydown="if(event.key==='Enter')doForgotSend()"/>
+    <button class="auth-btn" id="forgot-send-btn" onclick="doForgotSend()">Send Reset Code</button>
+  </div>
+</div>
+
+<!-- ③ Forgot password – OTP verify -->
+<div class="screen" id="forgot-otp-screen">
+  <div class="auth-box">
+    <button class="auth-back" onclick="showScreen('forgot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back</button>
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Enter reset code</div>
+    <div class="auth-sub" id="forgot-otp-sub">We sent a 6-digit code to your email</div>
+    <div class="auth-err" id="forgot-otp-err"></div>
+    <div class="otp-inputs" id="otp-wrap-freset" onclick="document.getElementById('otp-real-freset').focus()">
+      <div class="otp-boxes" id="otp-boxes-freset">
+        <div class="otp-box" id="otp-box-freset-0"></div>
+        <div class="otp-box" id="otp-box-freset-1"></div>
+        <div class="otp-box" id="otp-box-freset-2"></div>
+        <div class="otp-box" id="otp-box-freset-3"></div>
+        <div class="otp-box" id="otp-box-freset-4"></div>
+        <div class="otp-box" id="otp-box-freset-5"></div>
+      </div>
+      <input class="otp-real" id="otp-real-freset" type="text" inputmode="numeric" autocomplete="one-time-code"
+             oninput="otpSyncBoxes('freset')" onfocus="otpSyncBoxes('freset')" onblur="otpSyncBoxes('freset')" onkeydown="otpKeyDown(event,'freset')"/>
+    </div>
+    <button class="auth-btn" id="forgot-otp-btn" onclick="doForgotVerify()">Continue</button>
+    <div class="otp-resend">Didn't get it? <span id="forgot-resend-btn" onclick="doResendOTP('freset')">Resend code</span></div>
+  </div>
+</div>
+
+<!-- ④ Forgot password – set new password -->
+<div class="screen" id="newpass-screen">
+  <div class="auth-box">
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Set new password</div>
+    <div class="auth-sub">Choose a strong password for your account</div>
+    <div class="auth-err" id="newpass-err"></div>
+    <input class="auth-input" type="password" placeholder="New password (8+ chars)" id="np-pass" autocomplete="new-password"/>
+    <input class="auth-input" type="password" placeholder="Confirm new password" id="np-confirm" autocomplete="new-password" onkeydown="if(event.key==='Enter')doResetPassword()"/>
+    <button class="auth-btn" id="np-btn" onclick="doResetPassword()">Reset Password</button>
+  </div>
+</div>
+
+<!-- ⑤ OTP login – enter email/username -->
+<div class="screen" id="loginotp-screen">
+  <div class="auth-box">
+    <button class="auth-back" onclick="showScreen('login')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back</button>
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Sign in with OTP</div>
+    <div class="auth-sub">We'll email you a one-time code — no password needed</div>
+    <div class="auth-err" id="loginotp-err"></div>
+    <input class="auth-input" type="text" placeholder="Email or username" id="loginotp-id" autocomplete="username" onkeydown="if(event.key==='Enter')doLoginOTPSend()"/>
+    <button class="auth-btn" id="loginotp-send-btn" onclick="doLoginOTPSend()">Send Sign-In Code</button>
+  </div>
+</div>
+
+<!-- ⑥ OTP login – verify -->
+<div class="screen" id="loginotp-verify-screen">
+  <div class="auth-box">
+    <button class="auth-back" onclick="showScreen('loginotp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back</button>
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Enter sign-in code</div>
+    <div class="auth-sub" id="loginotp-sub">Enter the 6-digit code we sent</div>
+    <div class="auth-err" id="loginotp-otp-err"></div>
+    <div class="otp-inputs" id="otp-wrap-login" onclick="document.getElementById('otp-real-login').focus()">
+      <div class="otp-boxes" id="otp-boxes-login">
+        <div class="otp-box" id="otp-box-login-0"></div>
+        <div class="otp-box" id="otp-box-login-1"></div>
+        <div class="otp-box" id="otp-box-login-2"></div>
+        <div class="otp-box" id="otp-box-login-3"></div>
+        <div class="otp-box" id="otp-box-login-4"></div>
+        <div class="otp-box" id="otp-box-login-5"></div>
+      </div>
+      <input class="otp-real" id="otp-real-login" type="text" inputmode="numeric" autocomplete="one-time-code"
+             oninput="otpSyncBoxes('login')" onfocus="otpSyncBoxes('login')" onblur="otpSyncBoxes('login')" onkeydown="otpKeyDown(event,'login')"/>
+    </div>
+    <button class="auth-btn" id="loginotp-verify-btn" onclick="doLoginOTPVerify()">Sign In</button>
+    <div class="otp-resend">Didn't get it? <span id="loginotp-resend-btn" onclick="doResendOTP('login')">Resend code</span></div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:100px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90vw"></div>
+
+<script src="/assets/shared.js"></script>
+<script>
+// Redirect if already logged in
+if (localStorage.getItem('pawlo_token')) {
+  const next = new URLSearchParams(window.location.search).get('next');
+  window.location.href = next || '/';
+}
+
+// ── Screen navigation ─────────────────────────────────────────────────────────
+const SCREENS = ['login','forgot','forgot-otp','newpass','loginotp','loginotp-verify'];
+function showScreen(id) {
+  SCREENS.forEach(s => {
+    const el = document.getElementById(s === 'loginotp-verify' ? 'loginotp-verify-screen' : s + '-screen');
+    if (el) { el.classList.toggle('active', s === id); el.style.display = s === id ? 'flex' : 'none'; }
+  });
+  // Fix: use flex display for active screen
+  const active = document.getElementById(id === 'loginotp-verify' ? 'loginotp-verify-screen' : id + '-screen');
+  if (active) { active.style.display = ''; active.classList.add('active'); }
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 3200);
+}
+
+// ── OTP helpers (single hidden input + visual boxes) ──────────────────────────
+// The real input is transparent and sits over all 6 boxes. The browser handles
+// paste, autocomplete, and SMS autofill natively — we just sync the visuals.
+function _otpInputId(p) { return p === 'freset' ? 'otp-real-freset' : 'otp-real-login'; }
+function _otpBoxId(p, i) { return `otp-box-${p === 'freset' ? 'freset' : 'login'}-${i}`; }
+
+function otpSyncBoxes(p) {
+  const inp = document.getElementById(_otpInputId(p));
+  if (!inp) return;
+  // Strip non-digits, cap at 6
+  const digits = inp.value.replace(/\D/g, '').slice(0, 6);
+  inp.value = digits;
+  const focused = document.activeElement === inp;
+  for (let i = 0; i < 6; i++) {
+    const box = document.getElementById(_otpBoxId(p, i));
+    if (!box) continue;
+    box.textContent = digits[i] || '';
+    box.classList.toggle('filled', i < digits.length);
+    // Active box = next empty slot (or last slot if full)
+    const activeIdx = Math.min(digits.length, 5);
+    box.classList.toggle('active', focused && i === activeIdx);
+  }
+  if (digits.length === 6) {
+    if (p === 'freset') doForgotVerify();
+    else if (p === 'login') doLoginOTPVerify();
+  }
+}
+function otpKeyDown(e, p) {
+  // Allow only: digits, backspace, delete, arrows, tab, enter
+  if (!e.key.match(/^\d$/) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter'].includes(e.key) && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+  }
+}
+function getOTPCode(p) {
+  const inp = document.getElementById(_otpInputId(p));
+  return inp ? inp.value.replace(/\D/g,'').slice(0,6) : '';
+}
+function _clearOTP(p) {
+  const inp = document.getElementById(_otpInputId(p));
+  if (inp) inp.value = '';
+  otpSyncBoxes(p);
+}
+function _focusOTP(p) {
+  setTimeout(() => {
+    const inp = document.getElementById(_otpInputId(p));
+    if (inp) inp.focus();
+  }, 80);
+}
+
+// ── Resend timers ─────────────────────────────────────────────────────────────
+const _resendTimers = {};
+const _resendBtnIds = { freset:'forgot-resend-btn', login:'loginotp-resend-btn' };
+function startResendTimer(p) {
+  const btnId = _resendBtnIds[p];
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.classList.add('disabled');
+  let secs = 60;
+  btn.textContent = `Resend in ${secs}s`;
+  clearInterval(_resendTimers[p]);
+  _resendTimers[p] = setInterval(() => {
+    secs--;
+    if (secs <= 0) { clearInterval(_resendTimers[p]); btn.textContent='Resend code'; btn.classList.remove('disabled'); }
+    else btn.textContent = `Resend in ${secs}s`;
+  }, 1000);
+}
+async function doResendOTP(p) {
+  const btn = document.getElementById(_resendBtnIds[p]);
+  if (btn && btn.classList.contains('disabled')) return;
+  try {
+    if (p==='freset') {
+      const r = await api('POST','/users/forgot-password',{identifier:document.getElementById('forgot-id').value.trim()});
+      _resetEmail = r.email;
+    } else if (p==='login') {
+      const r = await api('POST','/users/send-login-otp',{identifier:document.getElementById('loginotp-id').value.trim()});
+      _loginOTPEmail = r.email;
+    }
+    _clearOTP(p); _focusOTP(p); startResendTimer(p);
+  } catch(e) { toast(e.message); }
+}
+
+// ── Auth state ────────────────────────────────────────────────────────────────
+let _resetEmail = '';
+let _loginOTPEmail = '';
+
+// ── Login ─────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const errEl = document.getElementById('login-err'); errEl.style.display='none';
+  const identifier = document.getElementById('li-id').value.trim();
+  const password = document.getElementById('li-pass').value;
+  if (!identifier) { errEl.textContent='Please enter your email or username'; errEl.style.display='block'; return; }
+  if (!password) { errEl.textContent='Please enter your password'; errEl.style.display='block'; return; }
+  const btn = document.getElementById('login-btn');
+  btn.textContent='Signing in…'; btn.disabled=true;
+  try {
+    const d = await api('POST','/users/login',{ identifier, password });
+    if (d?.access_token) {
+      localStorage.setItem('pawlo_token', d.access_token);
+      const next = new URLSearchParams(window.location.search).get('next');
+      window.location.href = next || '/';
+    }
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display='block';
+  } finally {
+    btn.textContent='Sign In'; btn.disabled=false;
+  }
+}
+
+// ── OTP Login ─────────────────────────────────────────────────────────────────
+async function doLoginOTPSend() {
+  const errEl=document.getElementById('loginotp-err'); errEl.style.display='none';
+  const identifier=document.getElementById('loginotp-id').value.trim();
+  if(!identifier){errEl.textContent='Enter your email or username';errEl.style.display='block';return;}
+  const btn=document.getElementById('loginotp-send-btn');
+  btn.textContent='Sending…';btn.disabled=true;
+  try {
+    const r = await api('POST','/users/send-login-otp',{identifier});
+    _loginOTPEmail = r.email;
+    document.getElementById('loginotp-sub').textContent=`We sent a code to ${r.masked_email}`;
+    _clearOTP('login'); showScreen('loginotp-verify'); _focusOTP('login'); startResendTimer('login');
+  } catch(e){errEl.textContent=e.message;errEl.style.display='block';}
+  finally{btn.textContent='Send Sign-In Code';btn.disabled=false;}
+}
+async function doLoginOTPVerify() {
+  const errEl=document.getElementById('loginotp-otp-err'); errEl.style.display='none';
+  const code=getOTPCode('login');
+  if(code.length<6){errEl.textContent='Enter all 6 digits';errEl.style.display='block';return;}
+  const btn=document.getElementById('loginotp-verify-btn');
+  btn.textContent='Signing in…';btn.disabled=true;
+  try {
+    const d = await api('POST','/users/login-otp',{email:_loginOTPEmail,code});
+    if (d?.access_token) {
+      localStorage.setItem('pawlo_token', d.access_token);
+      const next = new URLSearchParams(window.location.search).get('next');
+      window.location.href = next || '/';
+    }
+  } catch(e){
+    errEl.textContent=e.message;errEl.style.display='block';
+    _clearOTP('login'); _focusOTP('login');
+  }
+  finally{btn.textContent='Sign In';btn.disabled=false;}
+}
+
+// ── Forgot password ───────────────────────────────────────────────────────────
+async function doForgotSend() {
+  const errEl=document.getElementById('forgot-err'); errEl.style.display='none';
+  const identifier=document.getElementById('forgot-id').value.trim();
+  if(!identifier){errEl.textContent='Enter your email or username';errEl.style.display='block';return;}
+  const btn=document.getElementById('forgot-send-btn');
+  btn.textContent='Sending…';btn.disabled=true;
+  try {
+    const r=await api('POST','/users/forgot-password',{identifier});
+    _resetEmail=r.email;
+    document.getElementById('forgot-otp-sub').textContent=`We sent a reset code to ${r.masked_email}`;
+    _clearOTP('freset'); showScreen('forgot-otp'); _focusOTP('freset'); startResendTimer('freset');
+  } catch(e){errEl.textContent=e.message;errEl.style.display='block';}
+  finally{btn.textContent='Send Reset Code';btn.disabled=false;}
+}
+async function doForgotVerify() {
+  const errEl=document.getElementById('forgot-otp-err'); errEl.style.display='none';
+  const code=getOTPCode('freset');
+  if(code.length<6){errEl.textContent='Enter all 6 digits';errEl.style.display='block';return;}
+  const btn=document.getElementById('forgot-otp-btn');
+  btn.textContent='Verifying…';btn.disabled=true;
+  try {
+    window._resetCode=code;
+    showScreen('newpass');
+    document.getElementById('np-pass').focus();
+  } catch(e){errEl.textContent=e.message;errEl.style.display='block';}
+  finally{btn.textContent='Continue';btn.disabled=false;}
+}
+async function doResetPassword() {
+  const errEl=document.getElementById('newpass-err'); errEl.style.display='none';
+  const pass=document.getElementById('np-pass').value;
+  const confirm=document.getElementById('np-confirm').value;
+  if(pass.length<8){errEl.textContent='Password must be at least 8 characters';errEl.style.display='block';return;}
+  if(pass!==confirm){errEl.textContent="Passwords don't match";errEl.style.display='block';return;}
+  const btn=document.getElementById('np-btn');
+  btn.textContent='Resetting…';btn.disabled=true;
+  try {
+    await api('POST','/users/reset-password',{email:_resetEmail,code:window._resetCode,new_password:pass});
+    showScreen('login');
+    toast('Password reset! Sign in with your new password.');
+  } catch(e){errEl.textContent=e.message;errEl.style.display='block';}
+  finally{btn.textContent='Reset Password';btn.disabled=false;}
+}
+
+// Initial screen setup — apply correct display
+document.querySelectorAll('.screen').forEach(el => {
+  el.style.display = el.classList.contains('active') ? '' : 'none';
+});
+</script>
+</body>
+</html>

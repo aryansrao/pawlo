@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>Pawlo — Pet Adoption</title>
+  <!--SEO_META-->
+  <link rel="alternate" type="application/rss+xml" title="Pawlo — Latest Pets" href="/rss.xml"/>
+  <meta property="og:site_name" content="Pawlo"/>
+  <link rel="icon" href="/static/favicon.png" type="image/png"/>
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json"/>
+  <meta name="theme-color" content="#ff6b35"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Pawlo"/>
+  <link rel="apple-touch-icon" href="/static/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    :root{--bg:#f5f5f7;--white:#fff;--border:#ebebeb;--text:#111;--text2:#888;--text3:#bbb;--accent:#ff6b35;--font:'Outfit',sans-serif;--safe:env(safe-area-inset-bottom,0px);--nav-w:220px}
+    html,body{height:100%;background:#fff}
+    body{font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+
+    /* Auth */
+    .auth-wrap{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:var(--bg)}
+    .auth-box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:32px 24px;box-shadow:0 8px 40px rgba(0,0,0,.08)}
+    .auth-logo{display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+    .auth-title{font-size:24px;font-weight:700;text-align:center;letter-spacing:-.4px}
+    .auth-sub{font-size:13px;color:var(--text2);text-align:center;margin-top:4px;margin-bottom:24px}
+    .auth-input{width:100%;height:48px;background:var(--bg);border:none;border-radius:14px;padding:0 16px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;margin-bottom:12px;transition:background .15s}
+    .auth-input:focus{background:#e8e8e8}
+    .auth-btn{width:100%;height:52px;border-radius:16px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
+    .auth-btn:hover{background:var(--accent)}
+    .auth-link{text-align:center;font-size:13px;color:var(--text2);margin-top:16px;cursor:pointer}
+    .auth-link span{color:var(--text);font-weight:600}
+    .auth-err{background:#fff0f0;border:1px solid #ffc0c0;border-radius:10px;padding:10px 14px;font-size:13px;color:#d00;margin-bottom:12px;display:none}
+    .auth-success{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;font-size:13px;color:#166534;margin-bottom:12px;display:none}
+    .auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0}
+    .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+    .auth-divider span{font-size:12px;color:var(--text3);white-space:nowrap}
+    .auth-btn-ghost{width:100%;height:52px;border-radius:16px;background:var(--bg);color:var(--text);border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
+    .auth-btn-ghost:hover{background:#e8e8e8}
+    .auth-forgot{text-align:right;font-size:13px;color:var(--accent);font-weight:500;cursor:pointer;margin-top:-4px;margin-bottom:12px}
+    .otp-inputs{display:flex;gap:8px;justify-content:center;margin-bottom:20px;width:100%;box-sizing:border-box}
+    .otp-digit{flex:1;min-width:0;max-width:52px;height:58px;border-radius:14px;background:var(--bg);border:2px solid transparent;font-family:var(--font);font-size:22px;font-weight:700;text-align:center;color:var(--text);outline:none;transition:all .15s;-webkit-appearance:none;appearance:none;box-sizing:border-box;padding:0}
+    .otp-digit:focus{background:#e8e8e8;border-color:var(--accent)}
+    .otp-digit.filled{border-color:var(--border)}
+    .otp-resend{text-align:center;font-size:13px;color:var(--text2);margin-top:4px}
+    .otp-resend span{color:var(--accent);font-weight:600;cursor:pointer}
+    .otp-resend span.disabled{color:var(--text3);cursor:default}
+    /* Permission / Install popups */
+    .perm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(4px)}
+    .perm-overlay.open{opacity:1;pointer-events:all}
+    .perm-sheet{width:100%;max-width:480px;background:#fff;border-radius:28px 28px 0 0;padding:0 0 max(24px,env(safe-area-inset-bottom)) 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.34,1.2,.64,1);overflow:hidden}
+    .perm-overlay.open .perm-sheet{transform:translateY(0)}
+    .perm-sheet-handle{width:36px;height:4px;background:#e5e7eb;border-radius:2px;margin:12px auto 0}
+    .perm-sheet-icon{width:72px;height:72px;border-radius:22px;display:flex;align-items:center;justify-content:center;margin:20px auto 0;background:linear-gradient(135deg,#ff6b35,#ff9a6c)}
+    .perm-sheet-icon svg{width:36px;height:36px;color:#fff}
+    .perm-sheet-title{font-size:20px;font-weight:700;text-align:center;margin:16px 24px 0;letter-spacing:-.3px;color:#111}
+    .perm-sheet-body{font-size:14px;color:#6b7280;text-align:center;margin:8px 28px 0;line-height:1.65}
+    .perm-sheet-benefits{margin:18px 24px 0;display:flex;flex-direction:column;gap:10px}
+    .perm-benefit{display:flex;align-items:center;gap:12px;background:#fdf4f1;border-radius:12px;padding:12px 14px}
+    .perm-benefit-icon{width:32px;height:32px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .perm-benefit-icon svg{width:16px;height:16px;color:#fff}
+    .perm-benefit-text{font-size:13px;font-weight:500;color:#374151}
+    .perm-actions{display:flex;flex-direction:column;gap:10px;padding:20px 24px 0}
+    .perm-allow{height:52px;border-radius:16px;background:var(--accent);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;width:100%;letter-spacing:-.1px}
+    .perm-allow:hover{background:#e85e28}
+    .perm-deny{height:44px;border-radius:14px;background:transparent;color:#9ca3af;border:none;font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;width:100%}
+    /* Install banner */
+    /* Install prompt — bottom sheet, above everything, hidden until triggered */
+    .install-sheet-overlay{position:fixed;inset:0;z-index:9990;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;background:rgba(0,0,0,0);transition:background .3s}
+    .install-sheet-overlay.show{pointer-events:all;background:rgba(0,0,0,.45)}
+    .install-sheet{width:100%;max-width:480px;background:#fff;border-radius:28px 28px 0 0;padding:0 0 max(28px,env(safe-area-inset-bottom)) 0;transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.15,.64,1)}
+    .install-sheet-overlay.show .install-sheet{transform:translateY(0)}
+    .install-sheet-handle{width:36px;height:4px;background:#e5e7eb;border-radius:2px;margin:12px auto 0}
+    .install-sheet-body{padding:20px 24px 0;display:flex;align-items:center;gap:16px}
+    .install-sheet-icon{width:64px;height:64px;border-radius:18px;flex-shrink:0;overflow:hidden}
+    .install-sheet-icon img{width:100%;height:100%;object-fit:cover}
+    .install-sheet-info{flex:1;min-width:0}
+    .install-sheet-title{font-size:18px;font-weight:700;letter-spacing:-.3px;color:#111}
+    .install-sheet-sub{font-size:13px;color:#6b7280;margin-top:3px}
+    .install-sheet-perks{display:flex;gap:8px;padding:16px 24px 0;flex-wrap:wrap}
+    .install-perk{background:#fff5f1;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;color:#c05025;display:flex;align-items:center;gap:5px}
+    .install-sheet-actions{display:flex;gap:10px;padding:16px 24px 0}
+    .install-add-btn{flex:1;height:50px;border-radius:15px;background:var(--accent);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}
+    .install-add-btn:hover{background:#e85e28}
+    .install-not-now{height:50px;padding:0 20px;border-radius:15px;background:var(--bg);color:var(--text2);border:none;font-family:var(--font);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+    .auth-back{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:20px;width:fit-content}
+    .auth-back svg{width:14px;height:14px}
+
+    /* App shell */
+    #app{display:none;flex:1;overflow:hidden;position:relative}
+    .app-layout{display:flex;height:100dvh;overflow:hidden}
+
+    /* Sidebar */
+    #sidebar{width:var(--nav-w);flex-shrink:0;background:#fff;border-right:1px solid var(--border);display:none;flex-direction:column;padding:24px 0;gap:4px;overflow:hidden}
+    .sb-logo{padding:0 20px 20px;font-size:20px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;color:var(--text)}
+    .sb-logo img{width:22px;height:22px;display:block;object-fit:contain}
+    .sb-item{display:flex;align-items:center;gap:12px;padding:11px 20px;border:none;background:none;font-family:var(--font);font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;margin:0 8px;border-radius:12px}
+    .sb-item:hover{background:var(--bg);color:var(--text)}
+    .sb-item.on{background:var(--bg);color:var(--text);font-weight:600}
+    .sb-item svg{width:18px;height:18px;flex-shrink:0}
+    .sb-add{margin:8px 16px 0;height:44px;border-radius:14px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+    .sb-add:hover{background:var(--accent)}
+    .sb-add svg{width:16px;height:16px}
+    .sb-profile{margin-top:auto;border-top:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;gap:10px;cursor:pointer}
+    .sb-pav{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0}
+    .sb-pname{font-size:13px;font-weight:600}
+    .sb-pcity{font-size:11px;color:var(--text3)}
+
+    /* Main */
+    .app-main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+    #screens{flex:1;position:relative;overflow:hidden}
+    .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s ease}
+    .screen.active{opacity:1;pointer-events:all}
+    .scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .scr::-webkit-scrollbar{display:none}
+    .cw{max-width:680px;margin:0 auto;width:100%}
+
+    /* Bottom nav */
+    #nav{height:calc(60px + var(--safe));padding-bottom:var(--safe);display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--border);background:rgba(255,255,255,.95);backdrop-filter:blur(20px);flex-shrink:0;z-index:100}
+    .ni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;font-family:var(--font);color:var(--text3);transition:color .15s;padding:6px 14px;flex:1}
+    .ni.on{color:var(--text)}
+    .ni svg{width:22px;height:22px}
+    .ni-lb{font-size:10px;font-weight:500}
+    .ni-add{width:46px;height:46px;border-radius:50%;background:var(--text);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:background .15s,transform .12s;flex-shrink:0}
+    .ni-add:hover{background:var(--accent)}
+    .ni-add:active{transform:scale(.92)}
+    .ni-add svg{width:20px;height:20px;color:#fff}
+
+    /* Home */
+    .hd{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 20px 0}
+    .hw{font-size:13px;color:var(--text2)}
+    .ht{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:2px;line-height:1.15}
+    .ht span{color:var(--accent)}
+    .havi{width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;cursor:pointer;margin-top:2px;border:2px solid var(--border)}
+    .sr{display:flex;gap:10px;padding:14px 20px 0}
+    .sb2{flex:1;height:46px;background:var(--bg);border-radius:100px;display:flex;align-items:center;gap:10px;padding:0 16px}
+    .sb2 svg{width:15px;height:15px;color:var(--text3);flex-shrink:0}
+    .sb2 input{flex:1;border:none;background:transparent;font-family:var(--font);font-size:14px;color:var(--text);outline:none}
+    .sb2 input::placeholder{color:var(--text3)}
+    .stbtn{width:46px;height:46px;border-radius:16px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;position:relative}
+    .stbtn:hover,.stbtn.open{background:var(--text)}
+    .stbtn:hover svg,.stbtn.open svg{color:#fff}
+    .stbtn svg{width:17px;height:17px;color:var(--text2);transition:color .15s}
+    .sdrop{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.10);min-width:175px;z-index:300;overflow:hidden;display:none}
+    .sdrop.open{display:block;animation:dd .15s ease}
+    @keyframes dd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+    .sopt{padding:12px 16px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);transition:background .1s}
+    .sopt:last-child{border-bottom:none}
+    .sopt:hover{background:var(--bg)}
+    .sopt.on{color:var(--accent)}
+    .schk{width:16px;height:16px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .schk svg{width:9px;height:9px;color:#fff}
+    .cpw{padding:12px 20px 0}
+    .cps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+    .cps::-webkit-scrollbar{display:none}
+    .cp{height:36px;padding:0 18px;border-radius:100px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border:none;white-space:nowrap;transition:all .15s;flex-shrink:0}
+    .cp.off{background:var(--bg);color:var(--text2)}
+    .cp.on{background:var(--text);color:#fff}
+    .feed{padding:14px 20px 24px}
+    @media(min-width:900px){.feed{display:grid;grid-template-columns:1fr 1fr;gap:20px}.feed .pcard{margin-bottom:0}}
+
+    /* Pet cards */
+    .pcard{background:#fff;border-radius:20px;margin-bottom:18px;animation:su .3s ease both;border:1px solid var(--border);overflow:hidden}
+    @keyframes su{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .cr{display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
+    .cav{width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;cursor:pointer}
+    .cnm{font-size:14px;font-weight:600;letter-spacing:-.1px;cursor:pointer}
+    .cnm:hover{text-decoration:underline}
+    .ctm{font-size:12px;color:var(--text3);margin-top:1px}
+    .csv{margin-left:auto;width:34px;height:34px;border-radius:10px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;color:var(--text3)}
+    .csv.on{background:var(--accent);color:#fff}
+    .csv svg{width:15px;height:15px}
+    .ci{width:100%;overflow:hidden;position:relative;background:#f0f0f0;cursor:pointer}
+    .ci img{width:100%;height:220px;object-fit:cover;display:block;transition:transform .4s ease}
+    .pcard:hover .ci img{transform:scale(1.02)}
+    .ciph{width:100%;height:220px;display:flex;align-items:center;justify-content:center}
+    .sl{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);backdrop-filter:blur(10px);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 16px;border-radius:100px;white-space:nowrap}
+    .cb{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:5px 12px;border-radius:100px}
+    .cf{padding:12px 14px 14px;display:flex;align-items:flex-start;justify-content:space-between;cursor:pointer}
+    .cfn{font-size:17px;font-weight:700;letter-spacing:-.3px}
+    .cfm{font-size:12px;color:var(--text2);margin-top:3px}
+    .vb{height:32px;padding:0 16px;border-radius:100px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s;white-space:nowrap;flex-shrink:0;margin-top:2px}
+    .vb:hover{background:var(--accent)}
+
+    /* Loader */
+    .loader{display:flex;align-items:center;justify-content:center;padding:48px;width:100%}
+    .spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--text);border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Messages */
+    .mhd{padding:22px 20px 0}
+    .mt2{font-size:26px;font-weight:700;letter-spacing:-.5px}
+    .msb{font-size:13px;color:var(--text2);margin-top:2px}
+    .mlw{padding:0 20px 20px}
+    .mi{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .12s}
+    .mi:last-child{border-bottom:none}
+    .mi:hover{opacity:.65}
+    .ma{width:50px;height:50px;border-radius:50%;overflow:hidden;flex-shrink:0}
+    .mb{flex:1;min-width:0}
+    .mn2{font-size:14px;font-weight:600;letter-spacing:-.2px}
+    .mp{font-size:13px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mr2{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+    .mtm{font-size:11px;color:var(--text3);font-weight:500}
+    .mdt{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+
+    /* Panels */
+    .panel{position:fixed;inset:0;z-index:300;background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);will-change:transform}
+    .panel.open{transform:translateX(0)}
+    @media(min-width:900px){.panel{left:auto;right:0;width:min(540px,100vw);border-left:1px solid var(--border);box-shadow:-8px 0 40px rgba(0,0,0,.08)}}
+    .ptb{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+    .bk{width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
+    .bk:hover{background:#e8e8e8}
+    .bk svg{width:16px;height:16px}
+    .ptb-t{flex:1;font-size:13px;color:var(--text2)}
+
+    /* Chat */
+    .chd2{display:flex;align-items:center;gap:12px}
+    .chav{width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0}
+    .chnm{font-size:15px;font-weight:600;cursor:pointer}
+    .chnm:hover{text-decoration:underline}
+    .cm{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+    .cm::-webkit-scrollbar{display:none}
+    .bw{display:flex;flex-direction:column;align-items:flex-start}
+    .bw.me{align-items:flex-end}
+    .bub{max-width:72%;padding:11px 15px;font-size:14px;line-height:1.5}
+    .bub.them{background:var(--bg);border-radius:18px 18px 18px 4px}
+    .bub.me{background:var(--text);color:#fff;border-radius:18px 18px 4px 18px}
+    .bts{font-size:10px;color:var(--text3);margin-top:4px;padding:0 4px}
+    /* Media bubble */
+    .bub-media{display:inline-block;max-width:min(72%,280px);border-radius:16px;overflow:hidden;cursor:pointer;position:relative;vertical-align:top}
+    .bub-media img{width:100%;max-height:320px;display:block;object-fit:cover;border-radius:16px}
+    .bub-media video{width:100%;max-height:260px;display:block;border-radius:16px;background:#000}
+    .bub-media-dl{position:absolute;bottom:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    .bub-media-dl svg{width:14px;height:14px;color:#fff;display:block}
+    .bub-media-dl:hover{background:rgba(0,0,0,.75)}
+    /* Video play overlay */
+    .vid-play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    .vid-play-icon{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+    .vid-play-icon svg{width:18px;height:18px;color:#fff;margin-left:2px}
+    /* Attach button */
+    .chat-attach{width:40px;height:40px;min-width:40px;border-radius:50%;background:var(--bg);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s}
+    .chat-attach:hover{background:#e8e8e8}
+    .chat-attach svg{width:17px;height:17px;color:var(--text2)}
+    /* Media upload sending indicator */
+    .bub-media-sending{display:inline-block;max-width:min(72%,280px);border-radius:16px;overflow:hidden;position:relative;opacity:.7;vertical-align:top}
+    .bub-media-sending img,.bub-media-sending video{width:100%;max-height:320px;display:block;object-fit:cover;border-radius:16px}
+    /* Media lightbox */
+    .media-lb{position:fixed;inset:0;z-index:9000;background:#000;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s;overflow:hidden}
+    .media-lb.open{opacity:1;pointer-events:all}
+    /* Viewer top bar */
+    .mlb-bar{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;flex-shrink:0;z-index:2;position:relative}
+    .mlb-close{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s}
+    .mlb-close:hover{background:rgba(255,255,255,.22)}
+    .mlb-close svg{width:16px;height:16px}
+    .mlb-dl-btn{height:36px;padding:0 16px;border-radius:100px;background:rgba(255,255,255,.12);border:none;color:#fff;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s}
+    .mlb-dl-btn:hover{background:rgba(255,255,255,.22)}
+    .mlb-dl-btn svg{width:14px;height:14px}
+    /* Image container */
+    .mlb-img-wrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;touch-action:none}
+    .mlb-img-wrap img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-select:none;transform-origin:center;transition:transform .1s}
+    /* Video container */
+    .mlb-vid-wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;background:#000}
+    .mlb-vid-wrap video{max-width:100%;max-height:100%;outline:none}
+    /* Custom video controls */
+    .mlb-vid-ctrl{position:absolute;bottom:0;left:0;right:0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.75));display:flex;flex-direction:column;gap:8px}
+    .mlb-progress{width:100%;-webkit-appearance:none;appearance:none;height:3px;border-radius:100px;background:rgba(255,255,255,.3);outline:none;cursor:pointer;accent-color:#fff}
+    .mlb-progress::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;cursor:pointer}
+    .mlb-ctrl-row{display:flex;align-items:center;gap:12px}
+    .mlb-play-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+    .mlb-play-btn svg{width:16px;height:16px}
+    .mlb-mute-btn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+    .mlb-mute-btn svg{width:14px;height:14px}
+    .mlb-time{font-size:12px;color:rgba(255,255,255,.8);font-weight:500;flex:1;font-family:var(--font);letter-spacing:.02em}
+    /* Swipe hint */
+    .mlb-hint{font-size:11px;color:rgba(255,255,255,.3);text-align:center;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+    .adopt-card{max-width:80%;border-radius:16px;overflow:hidden;border:1.5px solid var(--border);background:#fff}
+    .adopt-card-img{width:100%;height:120px;object-fit:cover;display:block;background:var(--bg)}
+    .adopt-card-ph{width:100%;height:120px;display:flex;align-items:center;justify-content:center}
+    .adopt-card-body{padding:12px 14px}
+    .adopt-card-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+    .adopt-card-name{font-size:16px;font-weight:700;letter-spacing:-.3px}
+    .adopt-card-msg{font-size:13px;color:var(--text2);margin-top:4px;line-height:1.45}
+    .adopt-card-actions{display:flex;gap:8px;margin-top:10px}
+    .adopt-card-btn{flex:1;height:36px;border-radius:100px;border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+    .adopt-card-btn.accept{background:#22c55e;color:#fff}
+    .adopt-card-btn.accept:hover{background:#16a34a}
+    .adopt-card-btn.decline{background:#fee2e2;color:#dc2626}
+    .adopt-card-btn.decline:hover{background:#fecaca}
+    .adopt-card-status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:100px;margin-top:8px}
+    .adopt-card-status.approved{background:#dcfce7;color:#16a34a}
+    .adopt-card-status.rejected{background:#fee2e2;color:#dc2626}
+    .adopt-card-status.pending{background:#fef9c3;color:#a16207}
+    .cb2{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-bottom:calc(10px + var(--safe));border-top:1px solid var(--border);background:#fff;flex-shrink:0}
+    .ci2{flex:1;min-width:0;height:44px;background:var(--bg);border:none;border-radius:100px;padding:0 14px;font-family:var(--font);font-size:14px;color:var(--text);outline:none}
+    .ci2::placeholder{color:var(--text3)}
+    .cs{width:42px;height:42px;min-width:42px;border-radius:50%;background:var(--text);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s,transform .1s}
+    .cs:hover{background:var(--accent)}
+    .cs:active{transform:scale(.92)}
+    .cs svg{width:15px;height:15px;color:#fff}
+
+    /* Post panel */
+    .piw{width:100%;height:50vw;max-height:300px;min-height:200px;background:#f0f0f0;overflow:hidden;flex-shrink:0;position:relative}
+    .piw img{width:100%;height:100%;object-fit:cover}
+    .piph{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .ps{flex:1;overflow-y:auto}
+    .ps::-webkit-scrollbar{display:none}
+    .pc{padding:20px 20px 40px;max-width:560px;margin:0 auto;width:100%}
+    .pnm{font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+    .pmt{font-size:13px;color:var(--text2);margin-top:5px}
+    .ptg{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:100px;background:var(--accent);color:#fff;flex-shrink:0}
+    .pp2{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+    .ppl{font-size:11px;font-weight:500;padding:5px 13px;border-radius:100px;background:var(--bg);color:var(--text2)}
+    .pd{font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:22px}
+    .ppo{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg);border-radius:16px;margin-bottom:18px}
+    .ppa{width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0}
+    .ppn{font-size:14px;font-weight:600;cursor:pointer}
+    .ppn:hover{text-decoration:underline}
+    .pps{font-size:12px;color:var(--text3);margin-top:2px}
+    .ppb{margin-left:auto;height:36px;padding:0 18px;border-radius:100px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
+    .ppb:hover{background:var(--accent)}
+    .ab{width:100%;height:52px;border-radius:16px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s}
+    .ab:hover{background:var(--accent)}
+    .ab:disabled{opacity:.5;cursor:not-allowed}
+    .share-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+    .share-action-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:12px;border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;background:var(--bg);color:var(--text)}
+    .share-action-btn:hover{background:#e8e8e8}
+    .share-action-btn svg{flex-shrink:0}
+    .del-btn{width:100%;height:44px;border-radius:14px;background:#fee2e2;border:none;color:#dc2626;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:10px}
+    .del-btn:hover{background:#fecaca}
+
+    /* Add pet */
+    .ahd{padding:22px 20px 0}
+    .at{font-size:26px;font-weight:700;letter-spacing:-.5px}
+    .asb{font-size:13px;color:var(--text2);margin-top:3px}
+    .af{padding:18px 20px 30px;max-width:560px;margin:0 auto;width:100%}
+    .uz{width:100%;height:165px;border-radius:20px;background:var(--bg);border:1.5px dashed #ccc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;position:relative;overflow:hidden;margin-bottom:20px;transition:all .15s}
+    .uz:hover{background:#e8e8e8;border-color:#aaa}
+    .uz img.prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .uov{position:absolute;inset:0;background:rgba(255,255,255,.8);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+    .uic{width:42px;height:42px;border-radius:12px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+    .uic svg{width:18px;height:18px;color:var(--text2)}
+    .utx{font-size:13px;color:var(--text3)}
+    .flb{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;display:block}
+    .fin{width:100%;height:48px;background:var(--bg);border:none;border-radius:14px;padding:0 16px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;transition:background .15s;margin-bottom:14px}
+    .fin:focus{background:#e8e8e8}
+    .fin::placeholder{color:var(--text3)}
+    textarea.fin{height:100px;padding:14px 16px;resize:none;line-height:1.6}
+    .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .trow{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+    .tc{flex:1;min-width:80px;height:44px;border-radius:14px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border:none;background:var(--bg);color:var(--text2);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+    .tc.on{background:var(--text);color:#fff}
+    .tc:not(.on):hover{background:#e8e8e8;color:var(--text)}
+    .tc svg{width:14px;height:14px}
+    .sub{width:100%;height:52px;border-radius:16px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:6px}
+    .sub:hover{background:var(--accent)}
+    .sub:disabled{opacity:.5;cursor:not-allowed}
+
+    /* Saved */
+    .svhd{padding:22px 20px 0}
+    .svt{font-size:26px;font-weight:700;letter-spacing:-.5px}
+    .svsb{font-size:13px;color:var(--text2);margin-top:3px}
+    .sgrd{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;padding:16px 20px 24px;max-width:680px;margin:0 auto;width:100%}
+    .gc{background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,.07);transition:transform .2s;animation:su .3s ease both;border:1px solid var(--border)}
+    .gc:hover{transform:translateY(-2px)}
+    .gim{width:100%;height:125px;background:var(--bg);overflow:hidden}
+    .gim img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+    .gc:hover .gim img{transform:scale(1.05)}
+    .gph{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .gb{padding:10px 12px 12px}
+    .gn{font-size:14px;font-weight:700;letter-spacing:-.2px}
+    .gm{font-size:11px;color:var(--text3);margin-top:3px}
+
+    /* Profile */
+    .pfhd{display:flex;align-items:center;justify-content:space-between;padding:22px 20px 0}
+    .pft{font-size:26px;font-weight:700;letter-spacing:-.5px}
+    .edb{width:38px;height:38px;border-radius:12px;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+    .edb:hover{background:#e8e8e8}
+    .pfb{padding:18px 20px 40px;max-width:680px;margin:0 auto;width:100%}
+    .pfhr{display:flex;align-items:center;gap:16px;padding:20px;background:var(--bg);border-radius:20px;margin-bottom:16px}
+    .pfav{width:68px;height:68px;border-radius:50%;overflow:hidden;cursor:pointer;position:relative;flex-shrink:0}
+    .pfav-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);border-radius:50%;display:none;align-items:center;justify-content:center}
+    .pfav:hover .pfav-overlay{display:flex}
+    .pfav-overlay svg{width:20px;height:20px;color:#fff}
+    .pfn{font-size:20px;font-weight:700;letter-spacing:-.3px}
+    .pfl{font-size:13px;color:var(--text2);margin-top:3px}
+    .pfu{font-size:12px;color:var(--text3);margin-top:2px;font-family:monospace}
+    .sts{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:20px;overflow:hidden;margin-bottom:16px}
+    .st{padding:18px;text-align:center;border-right:1px solid var(--border);cursor:pointer;transition:background .12s}
+    .st:last-child{border-right:none}
+    .st:hover{background:#e8e8e8}
+    .stn{font-size:24px;font-weight:700;letter-spacing:-.5px}
+    .stl{font-size:11px;color:var(--text3);margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+    .ptabs{display:flex;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:16px}
+    .ptab{flex:1;height:36px;border-radius:10px;border:none;background:none;font-family:var(--font);font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s}
+    .ptab.on{background:#fff;color:var(--text);font-weight:600;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+    .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+    .ptile{background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .2s;animation:su .25s ease both}
+    .ptile:hover{transform:translateY(-2px)}
+    .ptile-img{width:100%;height:115px;background:var(--bg);overflow:hidden;position:relative}
+    .ptile-img img{width:100%;height:100%;object-fit:cover}
+    .ptile-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .ptile-body{padding:10px 12px 12px}
+    .ptile-name{font-size:14px;font-weight:700;letter-spacing:-.2px}
+    .ptile-meta{font-size:11px;color:var(--text3);margin-top:2px}
+    .ptile-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:100px;margin-top:5px}
+    .ptile-badge.adopted{background:#dcfce7;color:#16a34a}
+    .ptile-badge.active{background:#f0f0f0;color:#666}
+    .ptile-del{width:100%;height:34px;margin-top:8px;border-radius:10px;background:#fee2e2;border:none;color:#dc2626;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
+    .ptile-del:hover{background:#fecaca}
+
+    /* Empty */
+    .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:60px 24px;text-align:center;grid-column:1/-1}
+    .ei{width:64px;height:64px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;opacity:1;color:#ff6b35}
+    .ei svg{width:64px;height:64px}
+    .et{font-size:16px;font-weight:600;letter-spacing:-.2px}
+    .es{font-size:13px;color:var(--text3);max-width:200px;line-height:1.55}
+
+    /* Toast */
+    #toast{position:fixed;bottom:calc(60px + var(--safe) + 14px);left:50%;transform:translateX(-50%) translateY(6px);background:var(--text);color:#fff;padding:10px 22px;border-radius:100px;font-size:12px;font-weight:500;opacity:0;transition:all .2s;z-index:500;white-space:nowrap;pointer-events:none}
+    #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* Desktop */
+    @media(min-width:900px){
+      #sidebar{display:flex !important}
+      #nav{display:none !important}
+      #toast{bottom:24px}
+      .hd,.sr,.cpw,.feed,.mlw,.af,.pfb,.svhd,.sgrd,.ahd,.mhd,.pfhd{padding-left:24px;padding-right:24px}
+      .pfhd{padding-top:28px}
+      .hd{padding-top:28px}
+    }
+    @media(min-width:1200px){:root{--nav-w:240px}}
+
+    /* Settings Sheet */
+    .settings-sheet{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;background:#fff;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+    .settings-sheet.open{transform:translateY(0)}
+    .settings-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+    .settings-title{font-size:17px;font-weight:700;letter-spacing:-.3px}
+    .settings-close{width:32px;height:32px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text2)}
+    .settings-body{flex:1;overflow-y:auto;padding:20px}
+    .settings-section{margin-bottom:28px}
+    .settings-section-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;padding:0 4px}
+    .settings-card{background:var(--bg);border-radius:16px;overflow:hidden}
+    .settings-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.04);cursor:pointer;transition:background .12s}
+    .settings-row:last-child{border-bottom:none}
+    .settings-row:hover{background:#e8e8e8}
+    .settings-row-icon{width:32px;height:32px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+    .settings-row-icon svg{width:15px;height:15px;color:var(--text)}
+    .settings-row-text{flex:1}
+    .settings-row-label{font-size:14px;font-weight:500}
+    .settings-row-value{font-size:12px;color:var(--text3);margin-top:1px}
+    .settings-row-arrow{color:var(--text3)}
+    .settings-row-arrow svg{width:14px;height:14px}
+
+    /* Settings Edit Modal */
+    .settings-modal{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s}
+    .settings-modal.open{opacity:1;pointer-events:all}
+    .settings-modal-box{background:#fff;border-radius:24px 24px 0 0;width:100%;padding:24px 20px 32px;transform:translateY(10px);transition:transform .2s}
+    .settings-modal.open .settings-modal-box{transform:translateY(0)}
+    .settings-modal-title{font-size:16px;font-weight:700;letter-spacing:-.2px;margin-bottom:16px}
+    /* Sign-out confirmation modal */
+    .confirm-modal{position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s}
+    .confirm-modal.open{opacity:1;pointer-events:all}
+    .confirm-modal-box{background:#fff;border-radius:24px;width:100%;max-width:320px;padding:28px 24px 20px;text-align:center;transform:scale(.95);transition:transform .2s}
+    .confirm-modal.open .confirm-modal-box{transform:scale(1)}
+    .confirm-modal-icon{width:52px;height:52px;border-radius:16px;background:#fff0ee;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+    .confirm-modal-title{font-size:17px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}
+    .confirm-modal-sub{font-size:13px;color:var(--text2);line-height:1.5}
+    .confirm-modal-actions{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+    .confirm-btn-danger{height:48px;border-radius:14px;background:#e53e3e;color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s}
+    .confirm-btn-danger:hover{background:#c53030}
+    .confirm-btn-cancel{height:48px;border-radius:14px;background:var(--bg);color:var(--text);border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s}
+    .confirm-btn-cancel:hover{background:#e8e8e8}
+    .settings-field{margin-bottom:14px}
+    .settings-field label{font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+    .settings-field input{width:100%;height:46px;background:var(--bg);border:none;border-radius:12px;padding:0 14px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;transition:background .15s}
+    .settings-field input:focus{background:#e8e8e8}
+    .settings-save{width:100%;height:48px;border-radius:14px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
+    .settings-save:hover{background:var(--accent)}
+    .settings-save:disabled{opacity:.5;cursor:not-allowed}
+    .settings-cancel{width:100%;height:44px;border-radius:14px;background:none;border:none;font-family:var(--font);font-size:14px;color:var(--text2);cursor:pointer;margin-top:8px}
+
+    /* Share profile pill */
+    .share-profile-btn{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:100px;background:var(--bg);border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;color:var(--text);transition:all .15s;flex-shrink:0}
+    .share-profile-btn:hover{background:#e8e8e8}
+    .share-profile-btn svg{width:14px;height:14px;flex-shrink:0}
+  </style>
+</head>
+<body>
+
+
+<!-- APP -->
+<div id="app">
+  <div class="app-layout">
+    <nav id="sidebar">
+      <div class="sb-logo"><img src="/static/icon.svg" alt="Pawlo logo"/> Pawlo</div>
+      <button class="sb-item on" id="sbi-home" onclick="showS('home')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>Home</button>
+      <button class="sb-item" id="sbi-messages" onclick="showS('messages')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>Messages</button>
+      <button class="sb-item" id="sbi-saved" onclick="showS('saved')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"/></svg>Saved</button>
+      <button class="sb-add" onclick="showS('add')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>List a Pet</button>
+      <div class="sb-profile" onclick="showS('profile')">
+        <div class="sb-pav" id="sb-av"></div>
+        <div><div class="sb-pname" id="sb-pname">You</div><div class="sb-pcity" id="sb-pcity"></div></div>
+      </div>
+    </nav>
+    <div class="app-main">
+      <div id="screens">
+        <!-- HOME -->
+        <div class="screen active" id="s-home">
+          <div class="scr">
+            <div class="hd cw">
+              <div><div class="hw" id="greeting">Good morning</div><div class="ht">Find your <span>companion.</span></div></div>
+              <div class="havi" id="havi" onclick="showS('profile')"></div>
+            </div>
+            <div class="sr cw">
+              <div class="sb2"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Search by name, breed, city..." id="si" oninput="debounceRf()"/></div>
+              <div style="position:relative;flex-shrink:0">
+                <button class="stbtn" id="stbtn" onclick="toggleSort(event)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M3 7h18M6 12h12M9 17h6"/></svg></button>
+                <div class="sdrop" id="sdrop">
+                  <div class="sopt on" onclick="setSort('newest',this)">Newest first<div class="schk"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div></div>
+                  <div class="sopt" onclick="setSort('oldest',this)">Oldest first</div>
+                  <div class="sopt" onclick="setSort('az',this)">Name A–Z</div>
+                  <div class="sopt" onclick="setSort('za',this)">Name Z–A</div>
+                </div>
+              </div>
+            </div>
+            <div class="cpw cw">
+              <div class="cps" id="chips">
+                <button class="cp on" onclick="sf('all',this)">All</button>
+                <button class="cp off" onclick="sf('cat',this)">Cat</button>
+                <button class="cp off" onclick="sf('dog',this)">Dog</button>
+                <button class="cp off" onclick="sf('bird',this)">Bird</button>
+                <button class="cp off" onclick="sf('rabbit',this)">Rabbit</button>
+                <button class="cp off" onclick="sf('other',this)">Other</button>
+                <button class="cp off" onclick="sf('nearby',this)">Near Me</button>
+              </div>
+            </div>
+            <div class="feed cw" id="feed"></div>
+          </div>
+        </div>
+        <!-- MESSAGES -->
+        <div class="screen" id="s-messages">
+          <div class="scr"><div class="mhd cw"><div class="mt2">Messages</div><div class="msb">Your conversations</div></div><div class="mlw cw" id="mlist"></div></div>
+        </div>
+        <!-- ADD PET -->
+        <div class="screen" id="s-add">
+          <div class="scr">
+            <div class="ahd"><div class="at">List a Pet</div><div class="asb">Help them find a home</div></div>
+            <div class="af">
+              <div class="uz" id="uz" onclick="document.getElementById('fi').click()">
+                <div class="uic"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" width="18"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z"/></svg></div>
+                <div class="utx">Tap to upload a photo</div>
+              </div>
+              <input type="file" id="fi" accept="image/*" onchange="oi(event)" style="display:none"/>
+              <span class="flb">Pet name</span><input class="fin" type="text" placeholder="e.g. Mochi, Luna..." id="fn"/>
+              <span class="flb">Type</span>
+              <div class="trow" id="trow">
+                <button class="tc on" onclick="pt('cat',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14"><ellipse cx="8" cy="9" rx="5" ry="4.5"/><path d="M3.5 7 2 3l3 2.5M12.5 7 14 3l-3 2.5"/></svg>Cat</button>
+                <button class="tc" onclick="pt('dog',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14"><ellipse cx="8" cy="9" rx="5" ry="4"/><ellipse cx="4.5" cy="7" rx="2" ry="3" transform="rotate(-15 4.5 7)"/><ellipse cx="11.5" cy="7" rx="2" ry="3" transform="rotate(15 11.5 7)"/></svg>Dog</button>
+                <button class="tc" onclick="pt('bird',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14"><ellipse cx="8" cy="9" rx="4" ry="5"/><path d="M4 9 1 7"/></svg>Bird</button>
+                <button class="tc" onclick="pt('rabbit',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14"><ellipse cx="8" cy="10" rx="4.5" ry="4"/><ellipse cx="5.5" cy="5" rx="1.8" ry="4"/><ellipse cx="10.5" cy="5" rx="1.8" ry="4"/></svg>Rabbit</button>
+                <button class="tc" onclick="pt('other',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14"><circle cx="8" cy="8" r="5"/><path d="M8 5v3l2 2"/></svg>Other</button>
+              </div>
+              <div class="fg">
+                <div><span class="flb">Breed</span><input class="fin" type="text" placeholder="Scottish Fold" id="fbr"/></div>
+                <div><span class="flb">Age</span><input class="fin" type="text" placeholder="2 years..." id="fa"/></div>
+                <div style="position:relative"><span class="flb">City</span><input class="fin" type="text" placeholder="Start typing..." id="fl" autocomplete="off" oninput="citySearch(this.value)"/><div id="city-drop" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.10);z-index:200;overflow:hidden;margin-top:4px;"></div></div>
+                <div><span class="flb">Tags</span><input class="fin" type="text" placeholder="Vaccinated, Indoor..." id="ftags"/></div>
+              </div>
+              <span class="flb" style="display:block;margin-top:2px">About this pet</span>
+              <textarea class="fin" placeholder="Personality, health, special needs..." id="fd"></textarea>
+              <button class="sub" id="submit-btn" onclick="sub()">List for Adoption</button>
+            </div>
+          </div>
+        </div>
+        <!-- SAVED -->
+        <div class="screen" id="s-saved">
+          <div class="scr">
+            <div class="svhd"><div class="svt">Saved</div><div class="svsb">Pets you've bookmarked</div></div>
+            <div class="sgrd" id="sg"></div>
+          </div>
+        </div>
+        <!-- PROFILE -->
+        <div class="screen" id="s-profile">
+          <div class="scr">
+            <div class="pfhd">
+              <div class="pft">Profile</div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button class="share-profile-btn" onclick="shareMyProfile()">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185z"/></svg>
+                  Share
+                </button>
+                <button class="edb" onclick="openSettings()" title="Settings">
+                  <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+
+              </div>
+            </div>
+            <div class="pfb">
+              <input type="file" id="av-fi" accept="image/*" onchange="uploadAvatar(event)" style="display:none"/>
+              <div class="pfhr">
+                <div class="pfav" onclick="document.getElementById('av-fi').click()" id="pfav-wrap">
+                  <div class="pfav-overlay"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316z"/><circle cx="12" cy="13.5" r="3"/></svg></div>
+                </div>
+                <div>
+                  <div class="pfn" id="pn">Your Name</div>
+                  <div class="pfl" id="pl">Set your location</div>
+                  <div class="pfu" id="pfu">@username</div>
+                </div>
+              </div>
+              <div class="sts">
+                <div class="st" onclick="switchProfileTab('listed')"><div class="stn" id="stat-listed">0</div><div class="stl">Listed</div></div>
+                <div class="st" onclick="switchProfileTab('saved')"><div class="stn" id="stat-saved">0</div><div class="stl">Saved</div></div>
+                <div class="st" onclick="switchProfileTab('adopted')"><div class="stn" id="stat-adopted">0</div><div class="stl">Adopted</div></div>
+              </div>
+              <div class="ptabs">
+                <button class="ptab on" id="ptab-listed" onclick="switchProfileTab('listed')">My Listings</button>
+                <button class="ptab" id="ptab-saved" onclick="switchProfileTab('saved')">Saved</button>
+                <button class="ptab" id="ptab-adopted" onclick="switchProfileTab('adopted')">Adopted</button>
+              </div>
+              <div class="pgrid" id="pf-grid"><div class="loader" style="grid-column:1/-1"><div class="spinner"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /screens -->
+      <nav id="nav">
+        <button class="ni on" id="ni-home" onclick="showS('home')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg><span class="ni-lb">Home</span></button>
+        <button class="ni" id="ni-messages" onclick="showS('messages')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg><span class="ni-lb">Messages</span></button>
+        <button class="ni-add" onclick="showS('add')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 4.5v15m7.5-7.5h-15"/></svg></button>
+        <button class="ni" id="ni-saved" onclick="showS('saved')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"/></svg><span class="ni-lb">Saved</span></button>
+        <button class="ni" id="ni-profile" onclick="showS('profile')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0zM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg><span class="ni-lb">Profile</span></button>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- POST PANEL -->
+<div class="panel" id="post-panel">
+  <div class="ptb">
+    <button class="bk" onclick="closePost()"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg></button>
+    <span class="ptb-t">Pet Details</span>
+    <button id="psv" onclick="toggleSavePost()" style="width:38px;height:38px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"/></svg></button>
+  </div>
+  <div class="piw" id="piw"><div class="piph" id="piph"></div></div>
+  <div class="ps"><div class="pc">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;">
+      <div><div class="pnm" id="post-name"></div><div class="pmt" id="post-meta"></div></div>
+      <div class="ptg" id="post-badge"></div>
+    </div>
+    <div class="pp2" id="post-tags"></div>
+    <div class="pd" id="post-desc"></div>
+    <div id="visitor-actions">
+      <div class="ppo">
+        <div class="ppa" id="post-pavi"></div>
+        <div><div class="ppn" id="post-pname" onclick="goToOwnerProfile()"></div><div class="pps">Listed for adoption</div></div>
+        <button class="ppb" onclick="msgFromPost()">Message</button>
+      </div>
+      <button class="ab" id="adopt-btn" onclick="requestAdopt()">Request Adoption</button>
+    </div>
+    <div id="owner-notice" style="display:none;padding:16px;background:var(--bg);border-radius:16px;font-size:14px;color:var(--text2);text-align:center;">
+      This is your listing. Adoption requests arrive in Messages.
+      <button class="del-btn" onclick="deleteListing()">Delete this listing</button>
+    </div>
+    <div class="share-row" id="share-row">
+      <button class="share-action-btn" onclick="downloadPostImage()" id="dl-btn">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" width="16" height="16"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+        Download Image
+      </button>
+      <button class="share-action-btn" onclick="sharePost()" id="share-btn">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" width="16" height="16"><path d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185z"/></svg>
+        Share
+      </button>
+    </div>
+  </div></div>
+</div>
+
+<!-- CHAT PANEL -->
+<div class="panel" id="chat-panel">
+  <div class="ptb">
+    <button class="bk" onclick="closeChat()"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg></button>
+    <div class="chd2">
+      <div class="chav" id="co-avi"></div>
+      <div class="chnm" id="co-name" onclick="goToChatUserProfile()"></div>
+    </div>
+  </div>
+  <div class="cm" id="co-msgs"></div>
+  <div class="cb2">
+    <button class="chat-attach" onclick="document.getElementById('chat-media-fi').click()" title="Send photo or video">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z"/></svg>
+    </button>
+    <input class="ci2" type="text" placeholder="Write a message..." id="co-inp" onkeydown="if(event.key==='Enter')sco()"/>
+    <button class="cs" onclick="sco()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- Custom Media Viewer -->
+<div class="media-lb" id="media-lb">
+  <div class="mlb-bar">
+    <button class="mlb-close" onclick="closeLightboxBtn()" aria-label="Close">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M6 18 18 6M6 6l12 12"/></svg>
+    </button>
+    <button class="mlb-dl-btn" onclick="downloadMedia()">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+      Save
+    </button>
+  </div>
+  <div id="mlb-content" style="flex:1;display:flex;flex-direction:column;overflow:hidden"></div>
+  <div class="mlb-hint" id="mlb-hint">Swipe down to close</div>
+</div>
+
+<!-- Hidden file input for chat media -->
+<input type="file" id="chat-media-fi" accept="image/*,video/*" style="display:none" onchange="onChatMediaPicked(event)"/>
+
+<!-- SETTINGS SHEET -->
+<div class="settings-sheet" id="settings-sheet">
+  <div class="settings-hdr">
+    <span class="settings-title">Settings</span>
+    <button class="settings-close" onclick="closeSettings()">✕</button>
+  </div>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="settings-section-title">Account</div>
+      <div class="settings-card">
+        <div class="settings-row" onclick="openEditModal('name')">
+          <div class="settings-row-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0zM4.501 20.118a7.5 7.5 0 0 1 14.998 0"/></svg></div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Display Name</div>
+            <div class="settings-row-value" id="st-name-val">—</div>
+          </div>
+          <div class="settings-row-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></div>
+        </div>
+        <div class="settings-row" onclick="openEditModal('username')">
+          <div class="settings-row-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 1 0-2.636 6.364M16.5 12V8.25"/></svg></div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Username</div>
+            <div class="settings-row-value" id="st-user-val">—</div>
+          </div>
+          <div class="settings-row-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></div>
+        </div>
+        <div class="settings-row" onclick="openEditModal('city')">
+          <div class="settings-row-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0z"/></svg></div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Location</div>
+            <div class="settings-row-value" id="st-city-val">Not set</div>
+          </div>
+          <div class="settings-row-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Security</div>
+      <div class="settings-card">
+        <div class="settings-row" onclick="openEditModal('password')">
+          <div class="settings-row-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25z"/></svg></div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Change Password</div>
+            <div class="settings-row-value">Update your password</div>
+          </div>
+          <div class="settings-row-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Notifications &amp; Location</div>
+      <div class="settings-card">
+        <div class="settings-row" onclick="togglePushNotifications()" id="notif-row">
+          <div class="settings-row-icon" style="background:linear-gradient(135deg,#ff6b35,#ff8c5a)">
+            <svg fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.75" width="16" height="16"><path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
+          </div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Push Notifications</div>
+            <div class="settings-row-value" id="notif-status">Loading…</div>
+          </div>
+          <div id="notif-toggle" style="width:42px;height:24px;border-radius:12px;background:#ddd;position:relative;transition:background .2s;flex-shrink:0;cursor:pointer">
+            <div id="notif-toggle-dot" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+          </div>
+        </div>
+        <div class="settings-row" onclick="requestLocationFromSettings()" id="loc-settings-row">
+          <div class="settings-row-icon" style="background:linear-gradient(135deg,#3b82f6,#60a5fa)">
+            <svg fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="1.75" width="16" height="16"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0z"/></svg>
+          </div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Location</div>
+            <div class="settings-row-value" id="loc-status">Used to find nearby pets</div>
+          </div>
+          <div class="settings-row-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Profile</div>
+      <div class="settings-card">
+        <div class="settings-row" onclick="shareMyProfile()">
+          <div class="settings-row-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185z"/></svg></div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Share My Profile</div>
+            <div class="settings-row-value">Copy or share your profile link</div>
+          </div>
+          <div class="settings-row-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></div>
+        </div>
+        <div class="settings-row" onclick="confirmLogout()">
+          <div class="settings-row-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/></svg></div>
+          <div class="settings-row-text">
+            <div class="settings-row-label" style="color:#e53e3e">Sign Out</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PERMISSION POPUP: NOTIFICATIONS -->
+<div class="perm-overlay" id="notif-perm-overlay">
+  <div class="perm-sheet">
+    <div class="perm-sheet-handle"></div>
+    <div class="perm-sheet-icon">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
+    </div>
+    <div class="perm-sheet-title">Stay in the loop 🐾</div>
+    <div class="perm-sheet-body">Get instant alerts so you never miss a message or adoption update.</div>
+    <div class="perm-sheet-benefits">
+      <div class="perm-benefit">
+        <div class="perm-benefit-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg></div>
+        <div class="perm-benefit-text">New message alerts from pet owners</div>
+      </div>
+      <div class="perm-benefit">
+        <div class="perm-benefit-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg></div>
+        <div class="perm-benefit-text">Adoption request approved / declined</div>
+      </div>
+      <div class="perm-benefit">
+        <div class="perm-benefit-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg></div>
+        <div class="perm-benefit-text">Quiet hours respected — no spam</div>
+      </div>
+    </div>
+    <div class="perm-actions">
+      <button class="perm-allow" onclick="handleNotifPermAllow()">Enable Notifications</button>
+      <button class="perm-deny" onclick="closePermOverlay('notif-perm-overlay')">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERMISSION POPUP: LOCATION -->
+<div class="perm-overlay" id="loc-perm-overlay">
+  <div class="perm-sheet">
+    <div class="perm-sheet-handle"></div>
+    <div class="perm-sheet-icon" style="background:linear-gradient(135deg,#3b82f6,#60a5fa)">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0z"/></svg>
+    </div>
+    <div class="perm-sheet-title">Find pets near you 📍</div>
+    <div class="perm-sheet-body">Share your location to discover pets available for adoption in your area.</div>
+    <div class="perm-sheet-benefits">
+      <div class="perm-benefit" style="background:#eff6ff">
+        <div class="perm-benefit-icon" style="background:#3b82f6"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/></svg></div>
+        <div class="perm-benefit-text">See how far each pet is from you</div>
+      </div>
+      <div class="perm-benefit" style="background:#eff6ff">
+        <div class="perm-benefit-icon" style="background:#3b82f6"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3z"/></svg></div>
+        <div class="perm-benefit-text">Filter by "Nearby" to find local pets</div>
+      </div>
+    </div>
+    <div class="perm-actions">
+      <button class="perm-allow" style="background:linear-gradient(135deg,#3b82f6,#2563eb)" onclick="handleLocPermAllow()">Allow Location</button>
+      <button class="perm-deny" onclick="closePermOverlay('loc-perm-overlay')">Skip for now</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA INSTALL SHEET -->
+<div class="install-sheet-overlay" id="install-sheet-overlay" onclick="handleInstallOverlayClick(event)">
+  <div class="install-sheet" id="install-sheet">
+    <div class="install-sheet-handle"></div>
+    <div class="install-sheet-body">
+      <div class="install-sheet-icon"><img src="/static/icon-192.png" alt="Pawlo"/></div>
+      <div class="install-sheet-info">
+        <div class="install-sheet-title">Install Pawlo</div>
+        <div class="install-sheet-sub">Add to your home screen for the best experience</div>
+      </div>
+    </div>
+    <div class="install-sheet-perks">
+      <div class="install-perk">Faster loads</div>
+      <div class="install-perk">Push notifications</div>
+      <div class="install-perk">Works offline</div>
+      <div class="install-perk">App-like feel</div>
+    </div>
+    <div class="install-sheet-actions">
+      <button class="install-add-btn" onclick="triggerInstall()">Add to Home Screen</button>
+      <button class="install-not-now" onclick="dismissInstall()">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS EDIT MODAL -->
+<!-- Sign-out confirmation modal -->
+<div class="confirm-modal" id="signout-confirm-modal">
+  <div class="confirm-modal-box">
+    <div class="confirm-modal-icon">
+      <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#e53e3e" stroke-width="2"><path d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/></svg>
+    </div>
+    <div class="confirm-modal-title">Sign out?</div>
+    <div class="confirm-modal-sub">You'll need to sign back in to access your account.</div>
+    <div class="confirm-modal-actions">
+      <button class="confirm-btn-danger" onclick="doLogout()">Yes, sign out</button>
+      <button class="confirm-btn-cancel" onclick="closeSignoutConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="settings-modal" id="settings-modal">
+  <div class="settings-modal-box">
+    <div class="settings-modal-title" id="smodal-title">Edit</div>
+    <div id="smodal-fields"></div>
+    <button class="settings-save" id="smodal-save" onclick="saveSettingsField()">Save Changes</button>
+    <button class="settings-cancel" onclick="closeEditModal()">Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/assets/shared.js"></script>
+<script>
+let token = localStorage.getItem('pawlo_token');
+let currentUser = null;
+let filt = 'all', sortMode = 'newest', selT = 'cat';
+let curP = null, curConv = null;
+let ws = null, rfTimer = null, cityTimer = null;
+let userLat = null, userLng = null;
+let profileData = {listed:[], saved:[], adopted:[]};
+let activeTab = 'listed';
+
+// ── Auth ─────────────────────────────────────────────────────────────────────
+// Auth (login/register) is handled on separate /login and /register pages.
+
+// ── Logout ──────────────────────────────────────────────────────────────────────
+function confirmLogout() {
+  document.getElementById('signout-confirm-modal').classList.add('open');
+}
+function closeSignoutConfirm() {
+  document.getElementById('signout-confirm-modal').classList.remove('open');
+}
+function doLogout() {
+  token=null; currentUser=null; localStorage.removeItem('pawlo_token');
+  if(ws){ws.close();ws=null;}
+  window.location.href='/login';
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+async function initApp() {
+  try {
+    currentUser = await api('GET','/users/me');
+    if(!currentUser) return;
+    document.getElementById('app').style.display='block';
+    const h=new Date().getHours();
+    document.getElementById('greeting').textContent=`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}`;
+    updateAvatarUI();
+    document.getElementById('pn').textContent=currentUser.full_name||currentUser.username;
+    document.getElementById('pl').textContent=currentUser.city?`${currentUser.city}`:'Set your location';
+    document.getElementById('pfu').textContent=`@${currentUser.username}`;
+    document.getElementById('sb-pname').textContent=currentUser.full_name||currentUser.username;
+    document.getElementById('sb-pcity').textContent=currentUser.city||'';
+    if(currentUser.city) document.getElementById('fl').value=currentUser.city;
+    initWebSocket(); showS('home'); rf(); getLocationSilent();
+    // Handle ?openChat= from profile page message button
+    const sp = new URLSearchParams(window.location.search);
+    const openChatId = sp.get('openChat');
+    if(openChatId) {
+      const chatName = sp.get('chatName') || '';
+      history.replaceState(null, '', '/');
+      showS('messages');
+      setTimeout(() => openDirectMessage(parseInt(openChatId), chatName, null), 600);
+    }
+  } catch(e){ window.location.href='/login'; }
+}
+
+function updateAvatarUI() {
+  const src = currentUser.avatar_url || catAvatarUrl(currentUser.username);
+  ['havi','pfav-wrap','sb-av'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(id === 'pfav-wrap') {
+      el.style.background='none';
+      const existing = el.querySelector('img:not(.pfav-overlay img)');
+      if(existing) existing.remove();
+      const img = document.createElement('img');
+      img.src=src; img.style.cssText='width:68px;height:68px;object-fit:cover;border-radius:50%;display:block;';
+      el.insertBefore(img, el.firstChild);
+    } else {
+      el.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"/>`;
+    }
+  });
+}
+
+// ── Avatar upload ──────────────────────────────────────────────────────────────
+async function uploadAvatar(e) {
+  const f = e.target.files[0]; if(!f) return;
+  try {
+    const form = new FormData(); form.append('file', f);
+    const result = await api('POST','/uploads/avatar', form, true);
+    if(result) {
+      await api('PATCH','/users/me',{avatar_url: result.url});
+      currentUser.avatar_url = result.url;
+      updateAvatarUI();
+      toast('Profile photo updated');
+    }
+  } catch(e) { toast(e.message); }
+}
+
+// ── WebSocket ──────────────────────────────────────────────────────────────────
+// Token is sent as the FIRST message after connection (never in the URL)
+// so it does not appear in server access logs or browser history.
+function initWebSocket() {
+  if(!token) return;
+  const wsUrl = API.replace('http','ws').replace('/api','')+'/api/messages/ws';
+  ws = new WebSocket(wsUrl);
+  ws.onopen = () => {
+    // Send auth frame immediately after connection — before any data
+    ws.send(JSON.stringify({ type: 'auth', token }));
+  };
+  ws.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    if(msg.type==='message') {
+      // Update open chat in real time
+      if(curConv && msg.conversation_id===curConv.id) appendChatBubble(msg);
+      // Refresh conversations list if messages screen is visible (live last-message preview)
+      if(document.getElementById('s-messages').classList.contains('active')) loadConversations();
+    }
+  };
+  ws.onclose = () => setTimeout(initWebSocket, 3000);
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────────
+function showS(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.ni,.sb-item').forEach(b=>b.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('active');
+  document.getElementById('ni-'+id)?.classList.add('on');
+  document.getElementById('sbi-'+id)?.classList.add('on');
+  closeDrop();
+  if(id==='messages') loadConversations();
+  if(id==='saved') loadSaved();
+  if(id==='profile') loadProfile();
+  if(id==='home') rf();
+}
+function toggleSort(e){e.stopPropagation();const d=document.getElementById('sdrop'),b=document.getElementById('stbtn');d.classList.toggle('open');b.classList.toggle('open',d.classList.contains('open'));}
+function closeDrop(){document.getElementById('sdrop').classList.remove('open');document.getElementById('stbtn').classList.remove('open');}
+function setSort(m,el){sortMode=m;document.querySelectorAll('.sopt').forEach(o=>{o.classList.remove('on');o.querySelector('.schk')?.remove();});el.classList.add('on');const c=document.createElement('div');c.className='schk';c.innerHTML='<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';el.appendChild(c);closeDrop();rf();}
+function sf(f,el){filt=f;document.querySelectorAll('#chips .cp').forEach(c=>{c.className='cp off';});el.className='cp on';if(f==='nearby'&&!userLat){getLocation();}rf();}
+function debounceRf(){clearTimeout(rfTimer);rfTimer=setTimeout(rf,350);}
+
+// ── Location ────────────────────────────────────────────────────────────────────
+// getLocation defined in PWA block below
+function citySearch(val){clearTimeout(cityTimer);const drop=document.getElementById('city-drop');if(!val||val.length<2){drop.style.display='none';return;}cityTimer=setTimeout(async()=>{try{const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(val)}&featuretype=city&format=json&limit=6`,{headers:{'Accept-Language':'en'}});const results=await r.json();const cities=results.filter(x=>['city','town','village','municipality','administrative'].includes(x.type)||x.class==='place').slice(0,5);if(!cities.length){drop.style.display='none';return;}drop.innerHTML=cities.map(c=>{const label=c.display_name.split(',').slice(0,3).join(',').trim();return`<div onclick="pickCity('${label.replace(/'/g,"\\'")}')" style="padding:11px 16px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">${label}</div>`;}).join('');drop.style.display='block';}catch(_){drop.style.display='none';}},300);}
+function pickCity(val){document.getElementById('fl').value=val.split(',')[0].trim();document.getElementById('city-drop').style.display='none';}
+document.addEventListener('click',e=>{if(!e.target.closest('#fl')&&!e.target.closest('#city-drop')){const d=document.getElementById('city-drop');if(d)d.style.display='none';}closeDrop();});
+
+// ── Feed ────────────────────────────────────────────────────────────────────────
+async function rf() {
+  const el=document.getElementById('feed');
+  el.innerHTML='<div class="loader" style="grid-column:1/-1"><div class="spinner"></div></div>';
+  try{
+    const q=document.getElementById('si').value.trim();
+    const params=new URLSearchParams({per_page:20});
+    if(filt==='nearby'){params.set('sort','nearest');if(!userLat){el.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ei"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0z"/></svg></div><div class="et">Location needed</div><div class="es">Allow location access</div></div>';return;}params.set('lat',userLat);params.set('lng',userLng);params.set('radius_km',25);}else{params.set('sort',sortMode);if(filt!=='all')params.set('type',filt);if(userLat){params.set('lat',userLat);params.set('lng',userLng);}}
+    if(q)params.set('q',q);
+    const data=await api('GET',`/pets?${params}`);if(!data)return;
+    if(!data.items.length){el.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ei">'+pawEmptySVG()+'</div><div class="et">No pets found</div><div class="es">Try a different filter</div></div>';return;}
+    el.innerHTML=data.items.map((p,i)=>{
+      const loc=p.distance_km!=null?`${p.distance_km} km away`:(p.city||'');
+      const t=PET_TYPES[p.type]||PET_TYPES.other;
+      return`<div class="pcard" style="animation-delay:${i*.04}s">
+        <div class="cr">
+          <div class="cav" onclick="window.location.href=profileUrl(${JSON.stringify(p.owner.username)})">${avatarHTML(p.owner,38)}</div>
+          <div><div class="cnm" onclick="window.location.href=profileUrl(${JSON.stringify(p.owner.username)})">${esc(p.owner.full_name||p.owner.username)}</div><div class="ctm">${timeSince(p.created_at)}</div></div>
+          <button class="csv ${p.is_saved?'on':''}" onclick="toggleSave(${p.id},this)"><svg fill="${p.is_saved?'currentColor':'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"/></svg></button>
+        </div>
+        <div class="ci" onclick="openPost(${p.id})">
+          ${p.image_url?`<img src="${p.image_url}" loading="lazy"/>`:`<div class="ciph" style="background:${t.bg}">${petPlaceholderSVG(p.type)}</div>`}
+          <div class="sl">TAP TO VIEW</div>
+          <div class="cb">${t.label}</div>
+        </div>
+        <div class="cf" onclick="openPost(${p.id})">
+          <div><div class="cfn">${esc(p.name)}</div><div class="cfm">${[p.breed,p.age,loc].filter(Boolean).map(esc).join(' · ')}</div></div>
+          <button class="vb">View</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e){el.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="et">Could not load</div><div class="es">${esc(e.message)}</div></div>`;}
+}
+
+// ── Save ────────────────────────────────────────────────────────────────────────
+async function toggleSave(petId, btn) {
+  const isSaved=btn.classList.contains('on');
+  try{if(isSaved){await api('DELETE',`/pets/${petId}/save`);btn.classList.remove('on');btn.querySelector('svg').setAttribute('fill','none');toast('Removed');}else{await api('POST',`/pets/${petId}/save`);btn.classList.add('on');btn.querySelector('svg').setAttribute('fill','currentColor');toast('Saved');}}catch(e){toast(e.message);}
+}
+
+// ── Post panel ──────────────────────────────────────────────────────────────────
+async function openPost(id) {
+  try{
+    const p=await api('GET',`/pets/${id}`); if(!p)return; curP=p;
+    const t=PET_TYPES[p.type]||PET_TYPES.other;
+    const wrap=document.getElementById('piw');
+    Array.from(wrap.querySelectorAll('img')).forEach(i=>i.remove());
+    const ph=document.getElementById('piph');
+    if(p.image_url){ph.style.display='none';const img=document.createElement('img');img.src=p.image_url;img.style.cssText='width:100%;height:100%;object-fit:cover;display:block;';img.onerror=()=>{ph.style.display='flex';};wrap.insertBefore(img,wrap.firstChild);}
+    else{ph.style.display='flex';ph.style.background=t.bg;ph.innerHTML=petPlaceholderSVG(p.type);}
+    document.getElementById('post-name').textContent=p.name;
+    const loc=p.distance_km!=null?`${p.distance_km} km away`:(p.city?p.city:'');
+    document.getElementById('post-meta').textContent=[p.breed,p.age,loc].filter(Boolean).join(' · ');
+    document.getElementById('post-badge').textContent=t.label;
+    document.getElementById('post-tags').innerHTML=(p.tags||[]).map(x=>`<div class="ppl">${esc(x)}</div>`).join('');
+    document.getElementById('post-desc').textContent=p.description||'';
+    document.getElementById('post-pavi').innerHTML=avatarHTML(p.owner,44);
+    document.getElementById('post-pname').textContent=p.owner.full_name||p.owner.username;
+    const savBtn=document.getElementById('psv');
+    savBtn.style.background=p.is_saved?'var(--accent)':'var(--bg)';
+    savBtn.querySelector('svg').setAttribute('fill',p.is_saved?'white':'none');
+    const isOwner=currentUser&&p.owner.id===currentUser.id;
+    document.getElementById('visitor-actions').style.display=isOwner?'none':'block';
+    document.getElementById('owner-notice').style.display=isOwner?'block':'none';
+    const adoptBtn=document.getElementById('adopt-btn');
+    if(adoptBtn){adoptBtn.textContent='Request Adoption';adoptBtn.disabled=false;adoptBtn.style.opacity='1';}
+    // Update browser URL
+    history.pushState({petId:id},'',petUrl(p));
+    document.getElementById('post-panel').classList.add('open');
+    document.body.style.overflow='hidden';
+    // Dynamic SEO meta for this post
+    const postUrl=`${window.location.origin}${petUrl(p)}`;
+    const desc=`${p.name} is a ${(PET_TYPES[p.type]||PET_TYPES.other).label}${p.breed?' · '+p.breed:''}${p.city?', available for adoption in '+p.city:''}. Listed by ${p.owner.full_name||p.owner.username}.`;
+    updatePageMeta({title:`Adopt ${p.name}`,description:desc,image:p.image_url||undefined,url:postUrl});
+  }catch(e){toast(e.message);}
+}
+function closePost(){document.getElementById('post-panel').classList.remove('open');document.body.style.overflow='';history.pushState(null,'','/');curP=null;
+  // Restore home page meta
+  getSiteConfig().then(cfg => updatePageMeta({title:cfg.site_name+' — '+cfg.site_tagline,description:cfg.site_description,url:cfg.site_url}));
+}
+async function toggleSavePost(){if(!curP)return;try{curP.is_saved?await api('DELETE',`/pets/${curP.id}/save`):await api('POST',`/pets/${curP.id}/save`);curP.is_saved=!curP.is_saved;const btn=document.getElementById('psv');btn.style.background=curP.is_saved?'var(--accent)':'var(--bg)';btn.querySelector('svg').setAttribute('fill',curP.is_saved?'white':'none');toast(curP.is_saved?'Saved':'Removed');}catch(e){toast(e.message);}}
+async function downloadPostImage(){if(!curP)return;if(!curP.image_url){toast('No image to download');return;}const btn=document.getElementById('dl-btn');if(btn){btn.textContent='Downloading...';btn.disabled=true;}try{const res=await fetch(curP.image_url);const blob=await res.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${slugify(curP.name)}.jpg`;a.click();URL.revokeObjectURL(url);toast('Image saved!');}catch(e){// Fallback: open image in new tab
+window.open(curP.image_url,'_blank');toast('Opened in new tab');}finally{if(btn){btn.disabled=false;btn.innerHTML='<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" width="16" height="16"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>Download Image';}}}
+async function sharePost(){if(!curP)return;const url=`${window.location.origin}${petUrl(curP)}`;const shareData={title:`${curP.name} — up for adoption on Pawlo`,text:`Meet ${curP.name}${curP.breed?' · '+curP.breed:''}. Available for adoption!`,url};if(navigator.share){try{await navigator.share(shareData);}catch(e){if(e.name!=='AbortError')copyFallback(url);}}else{copyFallback(url);}}
+function copyFallback(url){navigator.clipboard.writeText(url).then(()=>toast('Link copied!')).catch(()=>toast('Could not copy'));}
+function goToOwnerProfile(){if(curP)window.location.href=profileUrl(curP.owner.username);}
+async function requestAdopt(){if(!curP)return;const btn=document.getElementById('adopt-btn');btn.disabled=true;btn.textContent='Sending...';try{await api('POST',`/pets/${curP.id}/adopt`,{pet_id:curP.id,message:`Hi! I'd love to adopt ${curP.name}`});toast('Request sent! Check Messages');btn.textContent='Request Sent';btn.style.opacity='0.5';setTimeout(()=>{closePost();setTimeout(()=>openDirectMessage(curP.owner.id,curP.owner.full_name||curP.owner.username,curP.owner.avatar_url),300);},800);}catch(e){toast(e.message);btn.disabled=false;btn.textContent='Request Adoption';btn.style.opacity='1';}}
+function msgFromPost(){if(!curP)return;if(curP.owner.id===currentUser?.id){toast("That's your listing!");return;}const owner=curP.owner;closePost();setTimeout(()=>openDirectMessage(owner.id,owner.full_name||owner.username,owner.avatar_url),250);}
+async function deleteListing(){if(!curP)return;if(!confirm(`Delete listing for "${curP.name}"?`))return;try{await api('DELETE',`/pets/${curP.id}`);toast('Listing deleted');closePost();rf();profileData.listed=profileData.listed.filter(p=>p.id!==curP.id);document.getElementById('stat-listed').textContent=profileData.listed.length;}catch(e){toast(e.message);}}
+
+// ── Messages ────────────────────────────────────────────────────────────────────
+async function loadConversations(){const el=document.getElementById('mlist');el.innerHTML='<div class="loader"><div class="spinner"></div></div>';try{const convs=await api('GET','/messages/conversations');if(!convs||!convs.length){el.innerHTML='<div class="empty"><div class="ei"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg></div><div class="et">No messages yet</div><div class="es">Message a pet owner from any listing</div></div>';return;}el.innerHTML=convs.map(c=>`<div class="mi" onclick="openChatById(${c.id})"><div class="ma">${avatarHTML(c.other_user,50)}</div><div class="mb"><div class="mn2">${esc(c.other_user.full_name||c.other_user.username)}</div><div class="mp">${esc(c.last_message||'No messages yet')}</div></div><div class="mr2"><div class="mtm">${c.last_message_at?timeSince(c.last_message_at):''}</div>${c.unread_count?'<div class="mdt"></div>':''}</div></div>`).join('');}catch(e){el.innerHTML='';}}
+async function openChatById(convId){try{const convs=await api('GET','/messages/conversations');const conv=convs?.find(c=>c.id===convId);if(conv)openChatPanel(conv);}catch(e){toast(e.message);}}
+async function openChatPanel(conv){curConv=conv;document.getElementById('co-name').textContent=conv.other_user.full_name||conv.other_user.username||'';document.getElementById('co-avi').innerHTML=avatarHTML(conv.other_user,40);try{const msgs=await api('GET',`/messages/conversations/${conv.id}`);const el=document.getElementById('co-msgs');el.innerHTML=renderChatMessages(msgs||[]);el.scrollTop=el.scrollHeight;}catch(_){}document.getElementById('chat-panel').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('co-inp').focus(),300);}
+function goToChatUserProfile(){if(curConv)window.location.href=profileUrl(curConv.other_user.username);}
+async function openDirectMessage(userId,name,avatarUrl){try{const convs=await api('GET','/messages/conversations');const existing=convs?.find(c=>c.other_user.id===userId);if(existing){openChatPanel(existing);return;}await api('POST','/messages/send',{content:'Hi!',receiver_id:userId});await new Promise(r=>setTimeout(r,200));const convs2=await api('GET','/messages/conversations');const conv=convs2?.find(c=>c.other_user.id===userId);if(conv)openChatPanel(conv);else toast('Could not open chat');}catch(e){toast(e.message);}}
+
+// Build a set of already-responded request IDs so we don't show stale Accept/Decline buttons
+function renderChatMessages(msgs) {
+  const responded = new Set();
+  msgs.forEach(m => {
+    if(m.message_type==='adoption_response') {
+      try { const meta=JSON.parse(m.meta||'{}'); if(meta.request_id) responded.add(meta.request_id); } catch(_){}
+    }
+  });
+  return msgs.map(m => chatBubbleHTML(m, responded)).join('');
+}
+
+function chatBubbleHTML(msg, respondedSet){
+  const isMe = msg.sender_id === currentUser?.id;
+  const time = fmtTime(msg.created_at);
+
+  if (msg.message_type === 'adoption_request') {
+    let meta = {}; try { meta = JSON.parse(msg.meta||'{}'); } catch(_) {}
+    const t = PET_TYPES[meta.pet_type] || PET_TYPES.other;
+    const isOwner = currentUser && !isMe;
+    const alreadyResponded = respondedSet instanceof Set && meta.request_id && respondedSet.has(meta.request_id);
+    return `<div class="bw ${isMe?'me':''}"><div class="adopt-card ${isMe?'me':''}"><div class="adopt-card-ph" style="background:${t.bg}">${meta.pet_image?`<img class="adopt-card-img" src="${meta.pet_image}" onerror="this.style.display='none'">`:`${petPlaceholderSVG(meta.pet_type)}`}</div><div class="adopt-card-body"><div class="adopt-card-label">Adoption Request</div><div class="adopt-card-name">${esc(meta.pet_name||'Unknown Pet')}</div><div class="adopt-card-msg">${esc(msg.content)}</div>${isOwner&&meta.request_id&&!alreadyResponded?`<div class="adopt-card-actions"><button class="adopt-card-btn accept" onclick="respondAdopt(${meta.pet_id},${meta.request_id},'approved',this)">Accept</button><button class="adopt-card-btn decline" onclick="respondAdopt(${meta.pet_id},${meta.request_id},'rejected',this)">Decline</button></div>`:`<div><span class="adopt-card-status ${alreadyResponded?'approved':'pending'}">${alreadyResponded?'Responded':'Pending response'}</span></div>`}</div></div><div class="bts">${time}</div></div>`;
+  }
+
+  if (msg.message_type === 'adoption_response') {
+    let meta = {}; try { meta = JSON.parse(msg.meta||'{}'); } catch(_) {}
+    const approved = meta.status === 'approved';
+    return `<div class="bw ${isMe?'me':''}"><div class="adopt-card ${isMe?'me':''}"><div class="adopt-card-body"><div class="adopt-card-label">${esc(meta.pet_name||'Pet')} · Adoption Update</div><div class="adopt-card-msg">${esc(msg.content)}</div><div><span class="adopt-card-status ${approved?'approved':'rejected'}">${approved?'Approved ✓':'Not Approved'}</span></div></div></div><div class="bts">${time}</div></div>`;
+  }
+
+  if (msg.message_type === 'image') {
+    const url = esc(msg.content);
+    return `<div class="bw ${isMe?'me':''}">
+      <div class="bub-media" onclick="openLightbox('image','${url}')">
+        <img src="${url}" loading="lazy" style="border-radius:16px;display:block;max-width:280px;width:100%" onerror="this.parentElement.innerHTML='<div style=padding:12px;font-size:13px;color:var(--text3)>📷 Image</div>'"/>
+        <button class="bub-media-dl" onclick="event.stopPropagation();downloadFile('${url}','image')" title="Download">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+        </button>
+      </div>
+      <div class="bts">${time}</div>
+    </div>`;
+  }
+
+  if (msg.message_type === 'video') {
+    const url = esc(msg.content);
+    return `<div class="bw ${isMe?'me':''}">
+      <div class="bub-media" onclick="openLightbox('video','${url}')">
+        <video src="${url}" preload="metadata" style="border-radius:16px;display:block;max-width:280px;width:100%;background:#111"></video>
+        <div class="vid-play-overlay"><div class="vid-play-icon"><svg fill="white" viewBox="0 0 24 24" width="18" height="18"><path d="M5 3l14 9-14 9V3z"/></svg></div></div>
+        <button class="bub-media-dl" onclick="event.stopPropagation();downloadFile('${url}','video')" title="Download">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+        </button>
+      </div>
+      <div class="bts">${time}</div>
+    </div>`;
+  }
+
+  return `<div class="bw ${isMe?'me':''}"><div class="bub ${isMe?'me':'them'}">${esc(msg.content)}</div><div class="bts">${time}</div></div>`;
+}
+function appendChatBubble(msg){const el=document.getElementById('co-msgs');el.insertAdjacentHTML('beforeend',chatBubbleHTML(msg,new Set()));el.scrollTop=el.scrollHeight;}
+async function respondAdopt(petId,reqId,status,btnEl){const card=btnEl.closest('.adopt-card-body');const actions=card?.querySelector('.adopt-card-actions');if(actions)actions.innerHTML='<div style="font-size:12px;color:var(--text3);">Processing...</div>';try{await api('PATCH',`/pets/${petId}/adopt/${reqId}?status=${status}`);toast(status==='approved'?'Adoption approved!':'Request declined');const msgs=await api('GET',`/messages/conversations/${curConv.id}`);const el=document.getElementById('co-msgs');el.innerHTML=renderChatMessages(msgs||[]);el.scrollTop=el.scrollHeight;if(document.getElementById('s-messages').classList.contains('active'))loadConversations();}catch(e){toast(e.message);if(actions)actions.innerHTML=`<div style="font-size:12px;color:red;">${esc(e.message)}</div>`;}}
+async function sco(){if(!curConv)return;const inp=document.getElementById('co-inp');const v=inp.value.trim();if(!v)return;inp.value='';if(ws&&ws.readyState===WebSocket.OPEN){ws.send(JSON.stringify({type:'message',receiver_id:curConv.other_user.id,content:v}));}else{try{const msg=await api('POST','/messages/send',{content:v,receiver_id:curConv.other_user.id});if(msg)appendChatBubble(msg);}catch(e){toast(e.message);}}}
+
+// ── Chat media ────────────────────────────────────────────────────────────────
+async function onChatMediaPicked(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !curConv) return;
+  const isVideo = file.type.startsWith('video/');
+  const maxMB = isVideo ? 50 : 10;
+  if (file.size > maxMB * 1024 * 1024) { toast(`File too large. Max ${maxMB}MB`); return; }
+
+  // Show a local preview bubble while uploading
+  const previewUrl = URL.createObjectURL(file);
+  const tempId = 'tmp-' + Date.now();
+  const msgs = document.getElementById('co-msgs');
+  const tmpHtml = `<div class="bw me" id="${tempId}">
+    <div class="bub-media-sending">
+      ${isVideo
+        ? `<video src="${previewUrl}" style="border-radius:16px;display:block;max-width:280px;width:100%;background:#111"></video>`
+        : `<img src="${previewUrl}" style="border-radius:16px;display:block;max-width:280px;width:100%"/>`}
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:16px;background:rgba(0,0,0,.25)">
+        <div style="width:28px;height:28px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite"></div>
+      </div>
+    </div>
+    <div class="bts">Sending…</div>
+  </div>`;
+  msgs.insertAdjacentHTML('beforeend', tmpHtml);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const result = await api('POST', '/uploads/chat-media', form, true);
+    if (!result?.url) throw new Error('Upload failed');
+
+    const msgType = isVideo ? 'video' : 'image';
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'message', receiver_id: curConv.other_user.id, content: result.url, message_type: msgType }));
+    } else {
+      const msg = await api('POST', '/messages/send', { content: result.url, receiver_id: curConv.other_user.id, message_type: msgType });
+      if (msg) appendChatBubble(msg);
+    }
+  } catch (err) {
+    toast(err.message || 'Upload failed');
+  } finally {
+    const tmp = document.getElementById(tempId);
+    if (tmp) tmp.remove();
+    URL.revokeObjectURL(previewUrl);
+  }
+}
+
+// ── Lightbox ──────────────────────────────────────────────────────────────────
+// ── Custom Media Viewer ───────────────────────────────────────────────────────
+let _lbUrl = '', _lbType = '';
+let _vidEl = null, _vidCtrlInterval = null;
+
+function openLightbox(type, url) {
+  _lbUrl = url; _lbType = type;
+  const lb = document.getElementById('media-lb');
+  const content = document.getElementById('mlb-content');
+  document.getElementById('mlb-hint').style.display = type === 'video' ? 'none' : '';
+
+  if (type === 'image') {
+    content.innerHTML = `<div class="mlb-img-wrap" id="mlb-img-wrap">
+      <img id="mlb-img" src="${url}" draggable="false" alt=""/>
+    </div>`;
+    _initImgGestures();
+  } else {
+    _vidEl = null;
+    content.innerHTML = `<div class="mlb-vid-wrap">
+      <video id="mlb-vid" src="${url}" playsinline preload="metadata" style="max-width:100%;max-height:100%"></video>
+      <div class="mlb-vid-ctrl" id="mlb-vid-ctrl">
+        <input type="range" class="mlb-progress" id="mlb-progress" value="0" min="0" step="0.01"/>
+        <div class="mlb-ctrl-row">
+          <button class="mlb-play-btn" id="mlb-play-btn" onclick="toggleVidPlay()">
+            <svg id="mlb-play-icon" fill="white" viewBox="0 0 24 24" stroke="none" width="16" height="16"><path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653z"/></svg>
+          </button>
+          <span class="mlb-time" id="mlb-time">0:00 / 0:00</span>
+          <button class="mlb-mute-btn" id="mlb-mute-btn" onclick="toggleVidMute()">
+            <svg id="mlb-mute-icon" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`;
+    _vidEl = document.getElementById('mlb-vid');
+    _initVideo();
+  }
+
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  _initSwipeDown();
+}
+
+function closeLightboxBtn() {
+  const lb = document.getElementById('media-lb');
+  lb.style.transform = '';
+  lb.style.opacity = '';
+  lb.classList.remove('open');
+  if (_vidEl) { _vidEl.pause(); _vidEl = null; }
+  clearInterval(_vidCtrlInterval);
+  document.getElementById('mlb-content').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+// ── Image gestures (pinch-zoom + double-tap) ──────────────────────────────────
+function _initImgGestures() {
+  const wrap = document.getElementById('mlb-img-wrap');
+  const img  = document.getElementById('mlb-img');
+  if (!wrap || !img) return;
+  let scale = 1, lastScale = 1, tx = 0, ty = 0, lastTx = 0, lastTy = 0;
+  let p1 = null, p2 = null, startDist = 0, lastTap = 0;
+
+  function applyTransform(animated) {
+    img.style.transition = animated ? 'transform .25s' : 'none';
+    img.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  }
+  function resetTransform() { scale=1; tx=0; ty=0; lastScale=1; lastTx=0; lastTy=0; applyTransform(true); }
+  function clampTranslate() {
+    const maxX = Math.max(0, (img.offsetWidth * scale - wrap.offsetWidth) / 2);
+    const maxY = Math.max(0, (img.offsetHeight * scale - wrap.offsetHeight) / 2);
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  }
+
+  wrap.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      p1 = e.touches[0]; p2 = null;
+      // Double-tap to reset
+      const now = Date.now();
+      if (now - lastTap < 280) { scale > 1.05 ? resetTransform() : (() => { scale=2.5; clampTranslate(); applyTransform(true); })(); }
+      lastTap = now;
+    } else if (e.touches.length === 2) {
+      p1 = e.touches[0]; p2 = e.touches[1];
+      startDist = Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+      lastScale = scale; lastTx = tx; lastTy = ty;
+      e.preventDefault();
+    }
+  }, {passive: false});
+
+  wrap.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && p2) {
+      const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+      scale = Math.max(1, Math.min(5, lastScale * (d / startDist)));
+      clampTranslate(); applyTransform(false);
+      e.preventDefault();
+    } else if (e.touches.length === 1 && scale > 1.05) {
+      const dx = e.touches[0].clientX - p1.clientX;
+      const dy = e.touches[0].clientY - p1.clientY;
+      tx = lastTx + dx; ty = lastTy + dy; clampTranslate(); applyTransform(false);
+      p1 = e.touches[0]; lastTx = tx; lastTy = ty;
+      e.preventDefault();
+    }
+  }, {passive: false});
+
+  wrap.addEventListener('touchend', () => { if (scale < 1.05) resetTransform(); });
+}
+
+// ── Video controls ────────────────────────────────────────────────────────────
+function _initVideo() {
+  if (!_vidEl) return;
+  _vidEl.play().catch(() => {});
+  _updatePlayIcon();
+  _vidEl.addEventListener('ended', _updatePlayIcon);
+  _vidEl.addEventListener('pause', _updatePlayIcon);
+  _vidEl.addEventListener('play', _updatePlayIcon);
+  const prog = document.getElementById('mlb-progress');
+  if (prog) {
+    prog.addEventListener('input', () => { if (_vidEl) _vidEl.currentTime = parseFloat(prog.value); });
+    _vidEl.addEventListener('loadedmetadata', () => { prog.max = _vidEl.duration; _updateVidTime(); });
+  }
+  clearInterval(_vidCtrlInterval);
+  _vidCtrlInterval = setInterval(_updateVidTime, 500);
+}
+function _fmt(s) { const m=Math.floor(s/60); return `${m}:${String(Math.floor(s%60)).padStart(2,'0')}`; }
+function _updateVidTime() {
+  if (!_vidEl) return;
+  const prog = document.getElementById('mlb-progress');
+  const time = document.getElementById('mlb-time');
+  if (prog && _vidEl.duration) prog.value = _vidEl.currentTime;
+  if (time) time.textContent = `${_fmt(_vidEl.currentTime)} / ${_fmt(_vidEl.duration||0)}`;
+}
+function _updatePlayIcon() {
+  const icon = document.getElementById('mlb-play-icon');
+  if (!icon || !_vidEl) return;
+  if (_vidEl.paused) {
+    // Play triangle
+    icon.setAttribute('fill', 'white');
+    icon.setAttribute('stroke', 'none');
+    icon.innerHTML = `<path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653z"/>`;
+  } else {
+    // Pause bars
+    icon.setAttribute('fill', 'none');
+    icon.setAttribute('stroke', 'white');
+    icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5"/>`;
+  }
+}
+function toggleVidPlay() {
+  if (!_vidEl) return;
+  _vidEl.paused ? _vidEl.play() : _vidEl.pause();
+}
+function toggleVidMute() {
+  if (!_vidEl) return;
+  _vidEl.muted = !_vidEl.muted;
+  const icon = document.getElementById('mlb-mute-icon');
+  if (!icon) return;
+  if (_vidEl.muted) {
+    // Speaker with X
+    icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/>`;
+  } else {
+    // Speaker with waves
+    icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/>`;
+  }
+}
+
+// ── Swipe down to close ───────────────────────────────────────────────────────
+function _initSwipeDown() {
+  const lb = document.getElementById('media-lb');
+  let startY = 0, isDragging = false;
+  lb.addEventListener('touchstart', e => { startY = e.touches[0].clientY; isDragging = false; }, {passive:true});
+  lb.addEventListener('touchmove', e => {
+    if (_lbType === 'image') {
+      const imgWrap = document.getElementById('mlb-img-wrap');
+      const img = document.getElementById('mlb-img');
+      if (imgWrap && img && parseFloat(img.style.transform||'scale(1)') > 1.05) return;
+    }
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 0) { isDragging = true; lb.style.transform = `translateY(${dy}px)`; lb.style.opacity = Math.max(0, 1 - dy/300); }
+  }, {passive:true});
+  lb.addEventListener('touchend', e => {
+    const dy = e.changedTouches[0].clientY - startY;
+    if (isDragging && dy > 120) { closeLightboxBtn(); }
+    else { lb.style.transition = 'transform .2s, opacity .2s'; lb.style.transform = ''; lb.style.opacity = ''; setTimeout(() => lb.style.transition = '', 200); }
+    isDragging = false;
+  }, {passive:true});
+}
+
+async function downloadMedia() { await downloadFile(_lbUrl, _lbType); }
+async function downloadFile(url, type) {
+  try {
+    const blob = await fetch(url).then(r => r.blob());
+    const ext = type === 'video' ? 'mp4' : 'jpg';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `pawlo-${type}-${Date.now()}.${ext}`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Saved!');
+  } catch (_) {
+    // On mobile cross-origin blocks blob download — open in new tab for long-press save
+    window.open(url, '_blank');
+    toast('Long-press the media to save');
+  }
+}
+function closeChat(){document.getElementById('chat-panel').classList.remove('open');document.body.style.overflow='';curConv=null;}
+
+// ── Add pet ─────────────────────────────────────────────────────────────────────
+let uploadedImageUrl=null;
+function pt(tp,el){selT=tp;document.querySelectorAll('#trow .tc').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+async function oi(e){const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=ev=>{const z=document.getElementById('uz');z.innerHTML=`<img class="prev" src="${ev.target.result}"/><div class="uov"><div class="uic"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" width="18"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z"/></svg></div><div class="utx">Tap to change</div></div>`;z.onclick=()=>document.getElementById('fi').click();};reader.readAsDataURL(f);try{const form=new FormData();form.append('file',f);const result=await api('POST','/uploads/image',form,true);if(result)uploadedImageUrl=result.url;}catch(e){toast('Preview only – Cloudinary not configured');}}
+async function sub(){const name=document.getElementById('fn').value.trim();if(!name){toast('Enter a pet name');return;}const btn=document.getElementById('submit-btn');btn.disabled=true;btn.textContent='Listing...';try{const tags=document.getElementById('ftags').value.split(',').map(s=>s.trim()).filter(Boolean);await api('POST','/pets',{name,type:selT,breed:document.getElementById('fbr').value.trim()||null,age:document.getElementById('fa').value.trim()||null,city:document.getElementById('fl').value.trim()||currentUser?.city||null,latitude:userLat,longitude:userLng,description:document.getElementById('fd').value.trim()||null,tags,image_url:uploadedImageUrl||null});['fn','fbr','fa','fl','fd','ftags'].forEach(id=>document.getElementById(id).value='');uploadedImageUrl=null;const uz=document.getElementById('uz');uz.innerHTML='<div class="uic"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" width="18"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z"/></svg></div><div class="utx">Tap to upload a photo</div>';uz.onclick=()=>document.getElementById('fi').click();toast(`${name} listed!`);setTimeout(()=>showS('home'),300);}catch(e){toast(e.message);}finally{btn.disabled=false;btn.textContent='List for Adoption';}}
+
+// ── Saved screen ────────────────────────────────────────────────────────────────
+async function loadSaved(){const el=document.getElementById('sg');el.innerHTML='<div class="loader" style="grid-column:1/-1"><div class="spinner"></div></div>';try{const pets=await api('GET','/pets/me/saved');if(!pets?.length){el.innerHTML='<div class="empty"><div class="ei"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"/></svg></div><div class="et">Nothing saved</div><div class="es">Bookmark pets you love from the feed</div></div>';return;}el.innerHTML=pets.map((p,i)=>{const t=PET_TYPES[p.type]||PET_TYPES.other;return`<div class="gc" style="animation-delay:${i*.05}s" onclick="openPost(${p.id})"><div class="gim">${p.image_url?`<img src="${p.image_url}" loading="lazy"/>`:`<div class="gph" style="background:${t.bg}">${petPlaceholderSVG(p.type)}</div>`}</div><div class="gb"><div class="gn">${esc(p.name)}</div><div class="gm">${[p.breed,p.age].filter(Boolean).map(esc).join(' · ')||t.label}</div></div></div>`;}).join('');}catch(e){el.innerHTML='<div class="empty"><div class="et">Failed to load</div></div>';}}
+
+// ── Profile screen ──────────────────────────────────────────────────────────────
+async function loadProfile(){if(!currentUser)return;try{const[listed,saved,adopted]=await Promise.all([api('GET','/pets/me/listed'),api('GET','/pets/me/saved'),api('GET','/pets/me/adopted')]);profileData={listed:listed||[],saved:saved||[],adopted:adopted||[]};document.getElementById('stat-listed').textContent=profileData.listed.length;document.getElementById('stat-saved').textContent=profileData.saved.length;document.getElementById('stat-adopted').textContent=profileData.adopted.length;renderProfileTab(activeTab);}catch(e){}}
+function switchProfileTab(tab){activeTab=tab;document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('on'));document.getElementById('ptab-'+tab)?.classList.add('on');renderProfileTab(tab);}
+function renderProfileTab(tab){const el=document.getElementById('pf-grid');const pets=profileData[tab]||[];if(!pets.length){const msgs={listed:['No listings yet','List a pet to help them find a home'],saved:['Nothing saved','Bookmark pets from the feed'],adopted:['No adoptions yet','Adopt a pet to see it here']};const[et,es]=msgs[tab]||['Empty',''];el.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="ei">${pawEmptySVG()}</div><div class="et">${et}</div><div class="es">${es}</div></div>`;return;}el.innerHTML=pets.map((p,i)=>{const t=PET_TYPES[p.type]||PET_TYPES.other;const delBtn=tab==='listed'?`<button class="ptile-del" onclick="event.stopPropagation();deleteById(${p.id},'${esc(p.name)}')">Delete listing</button>`:'';return`<div class="ptile" style="animation-delay:${i*.04}s" onclick="openPost(${p.id})"><div class="ptile-img">${p.image_url?`<img src="${p.image_url}" loading="lazy"/>`:`<div class="ptile-ph" style="background:${t.bg}">${petPlaceholderSVG(p.type)}</div>`}</div><div class="ptile-body"><div class="ptile-name">${esc(p.name)}</div><div class="ptile-meta">${[p.breed,p.age].filter(Boolean).map(esc).join(' · ')||t.label}</div><span class="ptile-badge ${p.is_adopted?'adopted':'active'}">${p.is_adopted?'Adopted':'Active'}</span>${delBtn}</div></div>`;}).join('');}
+async function deleteById(petId,name){if(!confirm(`Delete listing for "${name}"?`))return;try{await api('DELETE',`/pets/${petId}`);toast('Listing deleted');profileData.listed=profileData.listed.filter(p=>p.id!==petId);document.getElementById('stat-listed').textContent=profileData.listed.length;renderProfileTab('listed');rf();}catch(e){toast(e.message);}}
+
+// ── Share My Profile ───────────────────────────────────────────────────────────
+async function shareMyProfile() {
+  if (!currentUser) return;
+  const cfg = await getSiteConfig();
+  const url = `${cfg.site_url}/${currentUser.username}`;
+  const name = currentUser.full_name || currentUser.username;
+  await shareUrl(url, `${name} on ${cfg.site_name}`, `Check out ${name}'s pets available for adoption on ${cfg.site_name}!`);
+}
+
+// ── Settings Sheet ─────────────────────────────────────────────────────────────
+function openSettings() {
+  if (!currentUser) return;
+  document.getElementById('st-name-val').textContent = currentUser.full_name || 'Not set';
+  document.getElementById('st-user-val').textContent = `@${currentUser.username}`;
+  document.getElementById('st-city-val').textContent = currentUser.city || 'Not set';
+  document.getElementById('settings-sheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSettings() {
+  document.getElementById('settings-sheet').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+let _editField = null;
+const EDIT_CONFIGS = {
+  name: {
+    title: 'Display Name',
+    fields: [{ id: 'ef-name', label: 'Full Name', type: 'text', placeholder: 'Your full name', key: 'currentUser.full_name' }],
+  },
+  username: {
+    title: 'Username',
+    fields: [{ id: 'ef-user', label: 'Username', type: 'text', placeholder: 'letters, numbers, _', key: 'currentUser.username' }],
+    note: 'Changing username will update your profile URL.',
+  },
+  city: {
+    title: 'Location',
+    fields: [{ id: 'ef-city', label: 'City', type: 'text', placeholder: 'e.g. Mumbai, London...', key: 'currentUser.city' }],
+  },
+  password: {
+    title: 'Change Password',
+    fields: [
+      { id: 'ef-curpw', label: 'Current Password', type: 'password', placeholder: '••••••••' },
+      { id: 'ef-newpw', label: 'New Password', type: 'password', placeholder: '8+ characters' },
+    ],
+  },
+};
+function openEditModal(field) {
+  _editField = field;
+  const cfg = EDIT_CONFIGS[field];
+  if (!cfg) return;
+  document.getElementById('smodal-title').textContent = cfg.title;
+  const fieldsHTML = cfg.fields.map(f => {
+    const val = field === 'name' ? (currentUser.full_name||'')
+              : field === 'username' ? (currentUser.username||'')
+              : field === 'city' ? (currentUser.city||'')
+              : '';
+    const note = cfg.note ? `<div style="font-size:12px;color:var(--text3);margin-bottom:10px">${cfg.note}</div>` : '';
+    return `<div class="settings-field">${note}<label>${f.label}</label><input id="${f.id}" type="${f.type}" placeholder="${f.placeholder}" value="${esc(val)}"/></div>`;
+  }).join('');
+  document.getElementById('smodal-fields').innerHTML = fieldsHTML;
+  document.getElementById('settings-modal').classList.add('open');
+  // Focus first input
+  setTimeout(() => document.querySelector('#smodal-fields input')?.focus(), 150);
+}
+function closeEditModal() {
+  document.getElementById('settings-modal').classList.remove('open');
+  _editField = null;
+}
+async function saveSettingsField() {
+  if (!_editField) return;
+  const btn = document.getElementById('smodal-save');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    if (_editField === 'password') {
+      const cur = document.getElementById('ef-curpw').value;
+      const nw = document.getElementById('ef-newpw').value;
+      if (!cur || !nw) { toast('Fill in both fields'); return; }
+      await api('PATCH', '/users/me/password', { current_password: cur, new_password: nw });
+      toast('Password updated!');
+    } else {
+      const payload = {};
+      if (_editField === 'name') payload.full_name = document.getElementById('ef-name').value.trim();
+      if (_editField === 'username') payload.username = document.getElementById('ef-user').value.trim().toLowerCase();
+      if (_editField === 'city') payload.city = document.getElementById('ef-city').value.trim() || null;
+      const updated = await api('PATCH', '/users/me', payload);
+      if (updated) {
+        currentUser = { ...currentUser, ...updated };
+        // Refresh UI
+        document.getElementById('pn').textContent = currentUser.full_name || currentUser.username;
+        document.getElementById('pl').textContent = currentUser.city || 'Set your location';
+        document.getElementById('pfu').textContent = `@${currentUser.username}`;
+        document.getElementById('sb-pname').textContent = currentUser.full_name || currentUser.username;
+        document.getElementById('sb-pcity').textContent = currentUser.city || '';
+        // Update settings values
+        document.getElementById('st-name-val').textContent = currentUser.full_name || 'Not set';
+        document.getElementById('st-user-val').textContent = `@${currentUser.username}`;
+        document.getElementById('st-city-val').textContent = currentUser.city || 'Not set';
+        toast('Profile updated!');
+      }
+    }
+    closeEditModal();
+  } catch(e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Changes';
+  }
+}
+
+// ── Popstate (back button from post URL) ───────────────────────────────────────
+window.addEventListener('popstate', ()=>{
+  if(document.getElementById('post-panel').classList.contains('open')){
+    document.getElementById('post-panel').classList.remove('open');
+    document.body.style.overflow='';
+    curP=null;
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(document.getElementById('settings-modal').classList.contains('open'))closeEditModal();
+    else if(document.getElementById('settings-sheet').classList.contains('open'))closeSettings();
+    else if(document.getElementById('chat-panel').classList.contains('open'))closeChat();
+    else if(document.getElementById('post-panel').classList.contains('open'))closePost();
+  }
+});
+document.getElementById('settings-modal').addEventListener('click', e => {
+  if(e.target === document.getElementById('settings-modal')) closeEditModal();
+});
+document.getElementById('signout-confirm-modal').addEventListener('click', e => {
+  if(e.target === document.getElementById('signout-confirm-modal')) closeSignoutConfirm();
+});
+
+if(token){initApp();}else{window.location.href='/login';}
+
+// ════════════════════════════════════════════════════════════════════════
+// PWA — Service Worker · Push Notifications · Permissions · Install
+// ════════════════════════════════════════════════════════════════════════
+
+// ── Standalone / installed detection ─────────────────────────────────────────
+const IS_STANDALONE = window.matchMedia('(display-mode: standalone)').matches
+  || window.navigator.standalone === true;
+
+// ── Service Worker ────────────────────────────────────────────────────────────
+let _swReg = null;
+
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    _swReg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.data?.type === 'NOTIFICATION_CLICK') {
+        const d = e.data.data || {};
+        if (['message','adoption_request','adoption_response'].includes(d.type)) showS('messages');
+      }
+      if (e.data?.type === 'PUSH_SUBSCRIPTION_CHANGED') _sendSubscriptionToServer(e.data.subscription);
+    });
+    return _swReg;
+  } catch (err) {
+    console.warn('[PWA] SW registration failed:', err);
+    return null;
+  }
+}
+
+// ── VAPID helpers ─────────────────────────────────────────────────────────────
+function _urlBase64ToUint8(b64) {
+  const padding = '='.repeat((4 - b64.length % 4) % 4);
+  const base64  = (b64 + padding).replace(/-/g, '+').replace(/_/g, '/');
+  return new Uint8Array([...atob(base64)].map(c => c.charCodeAt(0)));
+}
+
+async function _getPushSub() { return _swReg ? _swReg.pushManager.getSubscription() : null; }
+
+async function _sendSubscriptionToServer(sub) {
+  if (!token || !sub) return;
+  const j = sub.toJSON ? sub.toJSON() : sub;
+  await api('POST', '/push/subscribe', { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth }).catch(()=>{});
+}
+async function _removeSubFromServer(sub) {
+  if (!token || !sub) return;
+  const j = sub.toJSON ? sub.toJSON() : sub;
+  await api('POST', '/push/unsubscribe', { endpoint: j.endpoint, p256dh: j.keys?.p256dh||'', auth: j.keys?.auth||'' }).catch(()=>{});
+}
+
+async function subscribeToPush() {
+  if (!_swReg || !token) return false;
+  try {
+    const keyRes = await api('GET', '/push/vapid-public-key');
+    if (!keyRes?.public_key) return false;
+    const sub = await _swReg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: _urlBase64ToUint8(keyRes.public_key),
+    });
+    await _sendSubscriptionToServer(sub);
+    return true;
+  } catch (err) {
+    console.warn('[PWA] Subscribe error:', err.name, err.message);
+    return false;
+  }
+}
+async function unsubscribeFromPush() {
+  const sub = await _getPushSub();
+  if (sub) { await _removeSubFromServer(sub); await sub.unsubscribe(); }
+}
+
+// ── Notification toggle UI ────────────────────────────────────────────────────
+async function updateNotifUI() {
+  const statusEl = document.getElementById('notif-status');
+  const toggle   = document.getElementById('notif-toggle');
+  const dot      = document.getElementById('notif-toggle-dot');
+  if (!statusEl) return;
+  if (!('Notification' in window)) {
+    statusEl.textContent = 'Not supported';
+    if (toggle) toggle.style.opacity = '0.4';
+    return;
+  }
+  const perm = Notification.permission;
+  const sub  = await _getPushSub();
+  const on   = perm === 'granted' && !!sub;
+  if (toggle) {
+    toggle.style.background = on ? '#ff6b35' : '#ddd';
+    if (dot) dot.style.transform = on ? 'translateX(18px)' : 'translateX(0)';
+  }
+  statusEl.textContent = on ? 'On — messages & adoption alerts' : perm === 'denied' ? 'Blocked in browser settings' : 'Off — tap to enable';
+}
+
+async function updateLocUI() {
+  const el = document.getElementById('loc-status');
+  if (!el || !navigator.permissions) return;
+  const p = await navigator.permissions.query({ name: 'geolocation' }).catch(() => null);
+  if (!p) return;
+  el.textContent = p.state === 'granted' ? (userLat ? 'Active — location known' : 'Granted — tap to refresh') : p.state === 'denied' ? 'Blocked — enable in browser settings' : 'Tap to enable nearby pet search';
+}
+
+async function togglePushNotifications() {
+  if (!('Notification' in window)) { toast('Not supported on this browser'); return; }
+  if (Notification.permission === 'denied') { toast('Enable notifications in your browser/phone settings'); return; }
+  const existing = await _getPushSub();
+  if (existing) { await unsubscribeFromPush(); toast('Notifications turned off'); }
+  else { showPermOverlay('notif-perm-overlay'); }
+  await updateNotifUI();
+}
+
+async function requestLocationFromSettings() {
+  const p = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);
+  if (p?.state === 'denied') { toast('Location blocked — enable in browser/phone settings'); return; }
+  if (p?.state === 'granted') { getLocation(true); toast('📍 Refreshing location…'); }
+  else { showPermOverlay('loc-perm-overlay'); }
+}
+
+// ── Permission overlays ───────────────────────────────────────────────────────
+function showPermOverlay(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('open');
+}
+function closePermOverlay(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+async function handleNotifPermAllow() {
+  closePermOverlay('notif-perm-overlay');
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    const ok = await subscribeToPush();
+    toast(ok ? '🔔 Notifications enabled!' : 'Could not subscribe — check server logs');
+  } else { toast('Permission not granted'); }
+  await updateNotifUI();
+}
+
+async function handleLocPermAllow() {
+  closePermOverlay('loc-perm-overlay');
+  getLocation(true);
+}
+
+// ── Location ──────────────────────────────────────────────────────────────────
+// Called on initApp — silent, no prompt, only uses GPS if already granted
+async function getLocationSilent() {
+  if (!navigator.geolocation) return;
+  const p = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);
+  if (p && p.state !== 'granted') return; // don't ask silently
+  _doGetLocation();
+}
+
+// Called when user explicitly requests location (Nearby filter, settings row)
+async function getLocation(skipPrompt = false) {
+  if (!navigator.geolocation) return;
+  if (!skipPrompt) {
+    const p = await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null);
+    if (!p || p.state === 'prompt') { showPermOverlay('loc-perm-overlay'); return; }
+    if (p.state === 'denied') { toast('Location blocked — enable in browser/phone settings'); return; }
+  }
+  _doGetLocation();
+}
+
+function _doGetLocation() {
+  navigator.geolocation.getCurrentPosition(async pos => {
+    userLat = pos.coords.latitude;
+    userLng = pos.coords.longitude;
+    if (filt === 'nearby') rf();
+    updateLocUI();
+    // Reverse-geocode to fill city field in the Add Pet form
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${userLat}&lon=${userLng}&format=json`, { headers: { 'Accept-Language': 'en' } });
+      const d = await r.json();
+      const city = d.address?.city || d.address?.town || d.address?.village || '';
+      if (city) {
+        const fl = document.getElementById('fl');
+        if (fl && !fl.value) fl.value = city;
+      }
+    } catch (_) {}
+  }, err => { console.warn('[PWA] Geolocation error:', err.code, err.message); });
+}
+
+// ── PWA Install prompt ────────────────────────────────────────────────────────
+let _deferredInstall = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  // We intercept this to show our own custom UI instead of the browser's mini-bar
+  e.preventDefault();
+  _deferredInstall = e;
+
+  // Don't show if already running as installed app, or user dismissed before
+  if (IS_STANDALONE) return;
+  if (localStorage.getItem('pawlo_install_dismissed')) return;
+
+  // Show our sheet after 4 seconds
+  setTimeout(() => {
+    if (_deferredInstall) document.getElementById('install-sheet-overlay')?.classList.add('show');
+  }, 4000);
+});
+
+window.addEventListener('appinstalled', () => {
+  _deferredInstall = null;
+  document.getElementById('install-sheet-overlay')?.classList.remove('show');
+  toast('🎉 Pawlo installed!');
+});
+
+function handleInstallOverlayClick(e) {
+  if (e.target === document.getElementById('install-sheet-overlay')) dismissInstall();
+}
+
+async function triggerInstall() {
+  if (!_deferredInstall) return;
+  // prompt() MUST be called in a user gesture (click) — we're inside onclick so it's fine
+  const result = await _deferredInstall.prompt();
+  const { outcome } = await _deferredInstall.userChoice;
+  if (outcome === 'accepted') {
+    _deferredInstall = null;
+    document.getElementById('install-sheet-overlay')?.classList.remove('show');
+  }
+}
+
+function dismissInstall() {
+  localStorage.setItem('pawlo_install_dismissed', '1');
+  document.getElementById('install-sheet-overlay')?.classList.remove('show');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function initPWA() {
+  await registerSW();
+
+  // Silently re-subscribe if permission already granted but sub missing
+  if (token && 'Notification' in window && Notification.permission === 'granted') {
+    const existing = await _getPushSub();
+    if (!existing) subscribeToPush().catch(() => {});
+  }
+
+  // Show notification prompt 6s after first login this session
+  if (token && 'Notification' in window && Notification.permission === 'default' && !sessionStorage.getItem('notif_prompted')) {
+    sessionStorage.setItem('notif_prompted', '1');
+    setTimeout(() => showPermOverlay('notif-perm-overlay'), 6000);
+  }
+
+  await updateNotifUI();
+  await updateLocUI();
+}
+
+// When settings sheet opens, refresh both status rows
+function openSettingsWithRefresh() {
+  if (typeof openSettings === 'function') openSettings();
+  updateNotifUI();
+  updateLocUI();
+}
+
+// Override nav/sidebar openSettings calls
+document.querySelectorAll('[onclick="openSettings()"]').forEach(el => {
+  el.setAttribute('onclick', 'openSettingsWithRefresh()');
+});
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPWA);
+else initPWA();
+
+</script>
+</body>
+</html>

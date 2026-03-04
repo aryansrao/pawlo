@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <!--SEO_META-->
+  <link rel="alternate" type="application/rss+xml" title="Pawlo — Latest Pets" href="/rss.xml"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    :root{--bg:#f5f5f7;--white:#fff;--border:#ebebeb;--text:#111;--text2:#888;--text3:#bbb;--accent:#ff6b35;--font:'Outfit',sans-serif}
+    body{font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased;background:var(--bg);min-height:100dvh}
+    .hdr{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:12px}
+    .hdr-logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-.3px;text-decoration:none;color:var(--text)}
+    .hdr-logo img{width:20px;height:20px;display:block;object-fit:contain}
+    .hdr-actions{display:flex;align-items:center;gap:8px}
+    .hdr-btn{height:38px;padding:0 16px;border-radius:100px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+    .hdr-btn.primary{background:var(--text);color:#fff}
+    .hdr-btn.primary:hover{background:var(--accent)}
+    .hdr-btn.ghost{background:var(--bg);color:var(--text)}
+    .hdr-btn.ghost:hover{background:#e8e8e8}
+    .hdr-av{width:34px;height:34px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px solid var(--border)}
+    .post-wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+    .post-img{width:100%;border-radius:20px;overflow:hidden;background:#f0f0f0;margin-bottom:20px;aspect-ratio:4/3}
+    .post-img img{width:100%;height:100%;object-fit:cover;display:block}
+    .post-img-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .post-card{background:#fff;border-radius:20px;padding:20px;border:1px solid var(--border);margin-bottom:14px}
+    .post-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .post-title{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+    .post-sub{font-size:13px;color:var(--text2);margin-top:5px}
+    .post-type-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:100px;background:var(--accent);color:#fff;flex-shrink:0;white-space:nowrap}
+    .post-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+    .post-tag{font-size:11px;font-weight:500;padding:5px 13px;border-radius:100px;background:var(--bg);color:var(--text2)}
+    .post-desc{font-size:14px;color:var(--text2);line-height:1.75}
+    .owner-card{background:#fff;border-radius:20px;padding:16px 20px;border:1px solid var(--border);display:flex;align-items:center;gap:14px;margin-bottom:14px;text-decoration:none;transition:background .12s;cursor:pointer}
+    .owner-card:hover{background:var(--bg)}
+    .owner-av{width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0}
+    .owner-name{font-size:15px;font-weight:600}
+    .owner-sub{font-size:12px;color:var(--text3);margin-top:2px}
+    .owner-arrow{margin-left:auto;color:var(--text3)}
+    .owner-arrow svg{width:16px;height:16px}
+    .actions-card{background:#fff;border-radius:20px;padding:20px;border:1px solid var(--border)}
+    .action-btn{width:100%;height:52px;border-radius:16px;border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;margin-bottom:10px}
+    .action-btn.primary{background:var(--text);color:#fff}
+    .action-btn.primary:hover{background:var(--accent)}
+    .action-btn.secondary{background:var(--bg);color:var(--text)}
+    .action-btn.secondary:hover{background:#e8e8e8}
+    .action-btn:disabled{opacity:.5;cursor:not-allowed}
+    .action-btn:last-child{margin-bottom:0}
+    .adopted-badge{background:#dcfce7;color:#16a34a;font-size:14px;font-weight:600;padding:14px;border-radius:14px;text-align:center;margin-bottom:10px}
+    .login-cta{background:var(--bg);border-radius:16px;padding:20px;text-align:center}
+    .login-cta p{font-size:13px;color:var(--text2);margin-bottom:12px}
+    /* Share row */
+    .share-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+    .share-action-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:12px;border:none;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;background:var(--bg);color:var(--text)}
+    .share-action-btn:hover{background:#e8e8e8}
+    .share-action-btn:disabled{opacity:.5;cursor:not-allowed}
+    .share-action-btn svg{flex-shrink:0}
+    .loader{display:flex;align-items:center;justify-content:center;padding:80px}
+    .spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--text);border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(6px);background:var(--text);color:#fff;padding:10px 22px;border-radius:100px;font-size:12px;font-weight:500;opacity:0;transition:all .2s;z-index:500;white-space:nowrap;pointer-events:none}
+    #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(min-width:680px){.post-wrap{padding:28px 24px 60px}.post-img{aspect-ratio:16/9}}
+  </style>
+</head>
+<body>
+<header class="hdr">
+  <a href="/" class="hdr-logo">
+    <img src="/static/icon.svg" alt="Pawlo logo"/>
+    <span id="hdr-site-name">Pawlo</span>
+  </a>
+  <div class="hdr-actions" id="hdr-actions">
+    <button class="hdr-btn ghost" onclick="window.location.href='/'">Browse</button>
+    <button class="hdr-btn primary" onclick="window.location.href='/'">Sign In</button>
+  </div>
+</header>
+<div class="post-wrap">
+  <div id="content"><div class="loader"><div class="spinner"></div></div></div>
+</div>
+<div id="toast"></div>
+<script src="/assets/shared.js"></script>
+<script>
+const parts = window.location.pathname.split('/').filter(Boolean);
+const ownerUsername = parts[0];
+const petSlug = parts[1];
+let currentUser = null;
+let pet = null;
+const token = localStorage.getItem('pawlo_token');
+
+async function initHeader() {
+  getSiteConfig().then(cfg => {
+    const el = document.getElementById('hdr-site-name');
+    if(el) el.textContent = cfg.site_name || 'Pawlo';
+  });
+  if (!token) return;
+  try {
+    currentUser = await api('GET', '/users/me');
+    if (!currentUser) return;
+    const src = currentUser.avatar_url || catAvatarUrl(currentUser.username);
+    document.getElementById('hdr-actions').innerHTML = `<img src="${src}" class="hdr-av" onclick="window.location.href='/'" /><button class="hdr-btn ghost" onclick="window.location.href='/'">Back to Feed</button>`;
+  } catch(_) {}
+}
+
+async function loadPost() {
+  if (!ownerUsername || !petSlug) { showError('Invalid URL'); return; }
+  try {
+    pet = await api('GET', `/pets/slug/${ownerUsername}/${petSlug}`);
+    const cfg = await getSiteConfig();
+    const t = PET_TYPES[pet.type] || PET_TYPES.other;
+    const isOwner = currentUser && pet.owner.id === currentUser.id;
+    const ownerSrc = pet.owner.avatar_url || catAvatarUrl(pet.owner.username);
+    const displayName = pet.owner.full_name || pet.owner.username;
+
+    // Update dynamic meta (JS-side, supplements the SSR meta)
+    const petDesc = `${pet.name} is a ${t.label}${pet.breed?' ('+pet.breed+')':''}${pet.city?', available for adoption in '+pet.city:''}. Listed by ${displayName} on ${cfg.site_name}.`;
+    document.title = `Adopt ${pet.name} — ${t.label} | ${cfg.site_name}`;
+    updatePageMeta({title:`Adopt ${pet.name} — ${t.label}`, description:petDesc, image:`${window.location.origin}/api/og/pet/${pet.id}`, url:window.location.href});
+
+    document.getElementById('content').innerHTML = `
+      <div class="post-img">
+        ${pet.image_url
+          ? `<img src="${esc(pet.image_url)}" alt="${esc(pet.name)} — ${esc(t.label)} available for adoption${pet.city?' in '+esc(pet.city):''}"/>`
+          : `<div class="post-img-ph" style="background:${t.bg}">${petPlaceholderSVG(pet.type)}</div>`}
+      </div>
+      <div class="post-card">
+        <div class="post-header">
+          <div>
+            <div class="post-title">${esc(pet.name)}</div>
+            <div class="post-sub">${[pet.breed, pet.age, pet.city].filter(Boolean).map(esc).join(' · ')}</div>
+          </div>
+          <div class="post-type-badge">${t.label}</div>
+        </div>
+        ${pet.tags && pet.tags.length ? `<div class="post-tags">${pet.tags.map(x=>`<span class="post-tag">${esc(x)}</span>`).join('')}</div>` : ''}
+        ${pet.description ? `<div class="post-desc">${esc(pet.description)}</div>` : ''}
+      </div>
+      <a href="/${esc(pet.owner.username)}" class="owner-card">
+        <div class="owner-av"><img src="${esc(ownerSrc)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/></div>
+        <div>
+          <div class="owner-name">${esc(displayName)}</div>
+          <div class="owner-sub">@${esc(pet.owner.username)} · Listed for adoption</div>
+        </div>
+        <div class="owner-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg></div>
+      </a>
+      <div class="actions-card">
+        ${pet.is_adopted
+          ? `<div class="adopted-badge">🎉 This pet has been adopted</div>`
+          : isOwner
+            ? `<div style="padding:16px;background:var(--bg);border-radius:14px;font-size:14px;color:var(--text2);text-align:center;margin-bottom:10px">This is your listing</div><button class="action-btn secondary" onclick="window.location.href='/'">Manage in App</button>`
+            : currentUser
+              ? `<button class="action-btn primary" id="adopt-btn" onclick="adoptPet()">Request Adoption</button><button class="action-btn secondary" onclick="msgOwner()">Message Owner</button>`
+              : `<div class="login-cta"><p>Sign in to adopt or message the owner</p><button class="action-btn primary" onclick="window.location.href='/?next=${encodeURIComponent(window.location.pathname)}'">Sign In</button><button class="action-btn secondary" onclick="window.location.href='/'">Create Account</button></div>`
+        }
+        <div class="share-row">
+          <button class="share-action-btn" id="dl-btn" onclick="downloadImg()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" width="15" height="15"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Download Image
+          </button>
+          <button class="share-action-btn" onclick="sharePet()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" width="15" height="15"><path d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185z"/></svg>
+            Share
+          </button>
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    showError('Pet not found');
+  }
+}
+
+function showError(msg) {
+  document.getElementById('content').innerHTML = `<div style="text-align:center;padding:60px 24px;color:var(--text3)"><div style="width:56px;height:56px;margin:0 auto 16px;opacity:.18">${pawEmptySVG()}</div><div style="font-size:17px;font-weight:600;color:var(--text2);margin-bottom:8px">${msg}</div><a href="/" style="font-size:14px;color:var(--accent)">Browse all pets</a></div>`;
+}
+
+async function adoptPet() {
+  if (!pet) return;
+  const btn = document.getElementById('adopt-btn'); if (!btn) return;
+  btn.disabled = true; btn.textContent = 'Sending request...';
+  try {
+    await api('POST', `/pets/${pet.id}/adopt`, { pet_id: pet.id, message: `Hi! I'd love to adopt ${pet.name}` });
+    btn.textContent = 'Request Sent ✓';
+    toast('Request sent! Check your messages');
+    setTimeout(() => { window.location.href = '/'; }, 1500);
+  } catch(e) { toast(e.message); btn.disabled = false; btn.textContent = 'Request Adoption'; }
+}
+
+async function msgOwner() {
+  if (!pet) return;
+  if (!currentUser) { window.location.href = `/?next=${encodeURIComponent(window.location.pathname)}`; return; }
+  const params = new URLSearchParams({ openChat: pet.owner.id, chatName: pet.owner.full_name || pet.owner.username });
+  window.location.href = `/?${params.toString()}`;
+}
+
+async function downloadImg() {
+  if (!pet?.image_url) { toast('No image to download'); return; }
+  const btn = document.getElementById('dl-btn');
+  if(btn){ btn.disabled=true; btn.innerHTML='<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" width="15" height="15"><path d="M12 6v6m0 0 3-3m-3 3-3-3"/></svg> Saving...'; }
+  try {
+    const res = await fetch(pet.image_url);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${slugify(pet.name)}.jpg`; a.click();
+    URL.revokeObjectURL(url);
+    toast('Image saved!');
+  } catch(e) {
+    window.open(pet.image_url, '_blank');
+    toast('Opened in new tab');
+  } finally {
+    if(btn){ btn.disabled=false; btn.innerHTML='<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" width="15" height="15"><path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg> Download Image'; }
+  }
+}
+
+async function sharePet() {
+  if (!pet) return;
+  const cfg = await getSiteConfig();
+  const t = PET_TYPES[pet.type] || PET_TYPES.other;
+  await shareUrl(
+    window.location.href,
+    `Adopt ${pet.name} — ${t.label} | ${cfg.site_name}`,
+    `${pet.name} is available for adoption${pet.city?' in '+pet.city:''}! Check them out on ${cfg.site_name}.`
+  );
+}
+
+initHeader().then(loadPost);
+</script>
+</body>
+</html>

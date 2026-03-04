@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>Create Account — Pawlo</title>
+  <link rel="icon" href="/static/favicon.png" type="image/png"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <meta name="theme-color" content="#ff6b35"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="Pawlo"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="apple-touch-icon" href="/static/icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    :root{--bg:#f5f5f7;--white:#fff;--border:#ebebeb;--text:#111;--text2:#888;--text3:#bbb;--accent:#ff6b35;--font:'Outfit',sans-serif}
+    html,body{height:100%;background:#fff}
+    body{font-family:var(--font);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+
+    /* Auth layout */
+    .auth-wrap{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:var(--bg)}
+    .auth-box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:32px 24px;box-shadow:0 8px 40px rgba(0,0,0,.08)}
+    .auth-logo{display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+    .auth-title{font-size:24px;font-weight:700;text-align:center;letter-spacing:-.4px}
+    .auth-sub{font-size:13px;color:var(--text2);text-align:center;margin-top:4px;margin-bottom:24px}
+    .auth-input{width:100%;height:48px;background:var(--bg);border:none;border-radius:14px;padding:0 16px;font-family:var(--font);font-size:14px;color:var(--text);outline:none;margin-bottom:12px;transition:background .15s}
+    .auth-input:focus{background:#e8e8e8}
+    .auth-btn{width:100%;height:52px;border-radius:16px;background:var(--text);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px}
+    .auth-btn:hover{background:var(--accent)}
+    .auth-btn:disabled{opacity:.6;cursor:not-allowed}
+    .auth-link{text-align:center;font-size:13px;color:var(--text2);margin-top:16px}
+    .auth-link a{color:var(--text);font-weight:600;text-decoration:none}
+    .auth-err{background:#fff0f0;border:1px solid #ffc0c0;border-radius:10px;padding:10px 14px;font-size:13px;color:#d00;margin-bottom:12px;display:none;line-height:1.5}
+    .auth-success{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;font-size:13px;color:#166534;margin-bottom:12px;display:none}
+    .otp-inputs{position:relative;display:flex;gap:8px;justify-content:center;margin-bottom:20px;width:100%;cursor:text}
+    .otp-boxes{display:flex;gap:8px;justify-content:center;width:100%;pointer-events:none}
+    .otp-box{flex:1;min-width:0;max-width:52px;height:58px;border-radius:14px;background:var(--bg);border:2px solid transparent;font-family:var(--font);font-size:22px;font-weight:700;text-align:center;color:var(--text);line-height:58px;transition:all .15s}
+    .otp-box.filled{border-color:var(--border)}
+    .otp-box.active{background:#e8e8e8;border-color:var(--accent)}
+    .otp-real{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;background:transparent;outline:none;cursor:text;font-size:16px;caret-color:transparent}
+    .otp-resend{text-align:center;font-size:13px;color:var(--text2);margin-top:4px}
+    .otp-resend span{color:var(--accent);font-weight:600;cursor:pointer}
+    .otp-resend span.disabled{color:var(--text3);cursor:default}
+    .auth-back{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:20px;width:fit-content;border:none;background:none;font-family:var(--font);padding:0}
+    .auth-back:hover{color:var(--text)}
+    .auth-back svg{width:14px;height:14px}
+    .screen{display:none}
+    .screen.active{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:var(--bg)}
+    .username-hint{font-size:12px;font-weight:500;margin-top:-8px;margin-bottom:10px;padding:0 4px;min-height:16px;transition:color .15s}
+    .username-hint.ok{color:#16a34a}
+    .username-hint.err{color:#d00}
+    .username-hint.checking{color:var(--text3)}
+  </style>
+</head>
+<body>
+
+<!-- ① Register step 1 -->
+<div class="screen active" id="register-screen">
+  <div class="auth-box">
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Create Account</div>
+    <div class="auth-sub">Join Pawlo and help pets find homes</div>
+    <div class="auth-err" id="reg-err"></div>
+    <input class="auth-input" type="text" placeholder="Full name" id="reg-name" autocomplete="name"/>
+    <input class="auth-input" type="text" placeholder="Username (letters, numbers, _)" id="reg-user" autocomplete="username" oninput="onUsernameInput()"/>
+    <div class="username-hint" id="username-hint"></div>
+    <input class="auth-input" type="email" placeholder="Email address" id="reg-email" autocomplete="email"/>
+    <input class="auth-input" type="password" placeholder="Password (8+ chars)" id="reg-pass" autocomplete="new-password"/>
+    <input class="auth-input" type="text" placeholder="City (optional)" id="reg-city" autocomplete="address-level2"/>
+    <button class="auth-btn" id="reg-send-btn" onclick="doSendOTP()">Send Verification Code</button>
+    <div class="auth-link">Have an account? <a href="/login">Sign In</a></div>
+  </div>
+</div>
+
+<!-- ② OTP verify -->
+<div class="screen" id="otp-screen">
+  <div class="auth-box">
+    <button class="auth-back" onclick="showScreen('register')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back</button>
+    <div class="auth-logo"><img src="/static/icon.svg" alt="Pawlo logo" width="44" height="44" style="display:block;object-fit:contain"/></div>
+    <div class="auth-title">Check your email</div>
+    <div class="auth-sub" id="otp-sub">Enter the 6-digit code we sent</div>
+    <div class="auth-err" id="otp-err"></div>
+    <div class="auth-success" id="otp-success"></div>
+    <div class="otp-inputs" id="otp-wrap" onclick="document.getElementById('otp-real').focus()">
+      <div class="otp-boxes">
+        <div class="otp-box" id="otp-box-0"></div>
+        <div class="otp-box" id="otp-box-1"></div>
+        <div class="otp-box" id="otp-box-2"></div>
+        <div class="otp-box" id="otp-box-3"></div>
+        <div class="otp-box" id="otp-box-4"></div>
+        <div class="otp-box" id="otp-box-5"></div>
+      </div>
+      <input
+        class="otp-real" id="otp-real"
+        type="text" inputmode="numeric" autocomplete="one-time-code"
+        oninput="otpSync()" onfocus="otpSync()" onblur="otpSync()"
+        onkeydown="otpKeyDown(event)"
+      />
+    </div>
+    <button class="auth-btn" id="otp-submit-btn" onclick="doVerifyAndRegister()">Verify &amp; Create Account</button>
+    <div class="otp-resend" id="otp-resend-row">Didn't get it? <span id="otp-resend-btn" onclick="doResendOTP()">Resend code</span></div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:100px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90vw"></div>
+
+<script src="/assets/shared.js"></script>
+<script>
+// Redirect if already logged in
+if (localStorage.getItem('pawlo_token')) {
+  window.location.href = '/';
+}
+
+// ── Screen navigation ─────────────────────────────────────────────────────────
+function showScreen(id) {
+  ['register', 'otp'].forEach(s => {
+    const el = document.getElementById(s + '-screen');
+    if (el) {
+      el.classList.toggle('active', s === id);
+      el.style.display = s === id ? '' : 'none';
+    }
+  });
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 3200);
+}
+
+// ── OTP (single hidden input behind visual boxes) ─────────────────────────────
+function otpSync() {
+  const inp = document.getElementById('otp-real');
+  if (!inp) return;
+  const digits = inp.value.replace(/\D/g, '').slice(0, 6);
+  inp.value = digits;
+  const focused = document.activeElement === inp;
+  for (let i = 0; i < 6; i++) {
+    const box = document.getElementById(`otp-box-${i}`);
+    if (!box) continue;
+    box.textContent = digits[i] || '';
+    box.classList.toggle('filled', i < digits.length);
+    box.classList.toggle('active', focused && i === Math.min(digits.length, 5));
+  }
+  if (digits.length === 6) doVerifyAndRegister();
+}
+function otpKeyDown(e) {
+  if (!e.key.match(/^\d$/) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter'].includes(e.key) && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+  }
+}
+function getOTPCode() {
+  const inp = document.getElementById('otp-real');
+  return inp ? inp.value.replace(/\D/g,'').slice(0,6) : '';
+}
+function _clearOTP() {
+  const inp = document.getElementById('otp-real');
+  if (inp) inp.value = '';
+  otpSync();
+}
+function _focusOTP() {
+  setTimeout(() => document.getElementById('otp-real')?.focus(), 80);
+}
+
+// ── Username availability check ───────────────────────────────────────────────
+let _usernameTimer = null;
+let _lastCheckedUsername = '';
+let _usernameCallCount = 0;
+let _usernameCallReset = null;
+
+function onUsernameInput() {
+  const inp = document.getElementById('reg-user');
+  const hint = document.getElementById('username-hint');
+  const val = inp.value.trim();
+
+  // Reset hint
+  hint.textContent = '';
+  hint.className = 'username-hint';
+
+  if (!val) return;
+
+  // Format check first — no API call needed
+  if (!/^[a-zA-Z0-9_]+$/.test(val)) {
+    hint.textContent = 'Only letters, numbers and _ allowed';
+    hint.className = 'username-hint err';
+    return;
+  }
+  if (val.length < 3) {
+    hint.textContent = 'At least 3 characters';
+    hint.className = 'username-hint err';
+    return;
+  }
+  if (val.length > 30) {
+    hint.textContent = 'Max 30 characters';
+    hint.className = 'username-hint err';
+    return;
+  }
+
+  // Debounce — wait 600ms after user stops typing
+  clearTimeout(_usernameTimer);
+  hint.textContent = '';
+  hint.className = 'username-hint';
+
+  _usernameTimer = setTimeout(() => checkUsernameAvail(val), 600);
+}
+
+async function checkUsernameAvail(username) {
+  if (username === _lastCheckedUsername) return;
+
+  // Client-side rate limit: max 10 checks per 30s
+  const now = Date.now();
+  if (!_usernameCallReset || now > _usernameCallReset) {
+    _usernameCallCount = 0;
+    _usernameCallReset = now + 30000;
+  }
+  if (_usernameCallCount >= 10) return;
+  _usernameCallCount++;
+
+  _lastCheckedUsername = username;
+  const hint = document.getElementById('username-hint');
+  hint.textContent = 'Checking…';
+  hint.className = 'username-hint checking';
+
+  try {
+    const res = await fetch(`${API}/users/check-username?username=${encodeURIComponent(username)}`);
+    const data = await res.json();
+    // Only update if the input still matches what we checked
+    const currentVal = document.getElementById('reg-user').value.trim();
+    if (currentVal !== username) return;
+    if (data.available) {
+      hint.textContent = '✓ Available';
+      hint.className = 'username-hint ok';
+    } else {
+      hint.textContent = '✗ Already taken';
+      hint.className = 'username-hint err';
+    }
+  } catch (_) {
+    hint.textContent = '';
+    hint.className = 'username-hint';
+  }
+}
+
+// ── Resend timer ──────────────────────────────────────────────────────────────
+let _resendTimer = null;
+function startResendTimer() {
+  const btn = document.getElementById('otp-resend-btn');
+  if (!btn) return;
+  btn.classList.add('disabled');
+  let secs = 60;
+  btn.textContent = `Resend in ${secs}s`;
+  clearInterval(_resendTimer);
+  _resendTimer = setInterval(() => {
+    secs--;
+    if (secs <= 0) { clearInterval(_resendTimer); btn.textContent='Resend code'; btn.classList.remove('disabled'); }
+    else btn.textContent = `Resend in ${secs}s`;
+  }, 1000);
+}
+async function doResendOTP() {
+  const btn = document.getElementById('otp-resend-btn');
+  if (btn && btn.classList.contains('disabled')) return;
+  try {
+    await api('POST','/users/send-otp',{email:document.getElementById('reg-email').value.trim()});
+    _clearOTP(); _focusOTP(); startResendTimer();
+  } catch(e) { toast(e.message); }
+}
+
+// ── Register ──────────────────────────────────────────────────────────────────
+async function doSendOTP() {
+  const errEl=document.getElementById('reg-err'); errEl.style.display='none';
+  const name = document.getElementById('reg-name').value.trim();
+  const username = document.getElementById('reg-user').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+
+  if(!name){errEl.textContent='Please enter your full name';errEl.style.display='block';return;}
+  if(!username){errEl.textContent='Please choose a username';errEl.style.display='block';return;}
+  if(!/^[a-zA-Z0-9_]+$/.test(username)){errEl.textContent='Username can only contain letters, numbers and underscores';errEl.style.display='block';return;}
+  if(!email){errEl.textContent='Please enter your email address';errEl.style.display='block';return;}
+  if(pass.length<8){errEl.textContent='Password must be at least 8 characters';errEl.style.display='block';return;}
+
+  const btn=document.getElementById('reg-send-btn');
+  btn.textContent='Sending…';btn.disabled=true;
+  try {
+    // Quick server-side username check before burning an OTP send
+    const uCheck = await fetch(`${API}/users/check-username?username=${encodeURIComponent(username)}`);
+    const uData = await uCheck.json();
+    if (!uData.available) {
+      errEl.textContent='That username is already taken. Please choose another.';
+      errEl.style.display='block';
+      btn.textContent='Send Verification Code';btn.disabled=false;
+      return;
+    }
+    await api('POST','/users/send-otp',{email});
+    document.getElementById('otp-sub').textContent=`We sent a code to ${email}`;
+    _clearOTP();
+    document.getElementById('otp-err').style.display='none';
+    document.getElementById('otp-success').style.display='none';
+    showScreen('otp'); _focusOTP(); startResendTimer();
+  } catch(e){errEl.textContent=e.message;errEl.style.display='block';}
+  finally{btn.textContent='Send Verification Code';btn.disabled=false;}
+}
+
+async function doVerifyAndRegister() {
+  const errEl=document.getElementById('otp-err'); errEl.style.display='none';
+  const sucEl=document.getElementById('otp-success'); sucEl.style.display='none';
+  const code=getOTPCode();
+  if(code.length<6){errEl.textContent='Enter all 6 digits';errEl.style.display='block';return;}
+  const btn=document.getElementById('otp-submit-btn');
+  btn.textContent='Verifying…';btn.disabled=true;
+  try {
+    const d=await api('POST','/users/register',{
+      full_name:document.getElementById('reg-name').value.trim(),
+      username:document.getElementById('reg-user').value.trim(),
+      email:document.getElementById('reg-email').value.trim(),
+      password:document.getElementById('reg-pass').value,
+      city:document.getElementById('reg-city').value.trim()||null,
+      otp_code:code,
+    });
+    if (d?.access_token) {
+      localStorage.setItem('pawlo_token', d.access_token);
+      window.location.href = '/';
+    }
+  } catch(e){
+    errEl.textContent=e.message;errEl.style.display='block';
+    if(e.message.toLowerCase().includes('invalid')||e.message.toLowerCase().includes('expired')){
+      _clearOTP(); _focusOTP();
+    }
+  }
+  finally{btn.textContent='Verify & Create Account';btn.disabled=false;}
+}
+
+// Initial display setup
+document.querySelectorAll('.screen').forEach(el => {
+  el.style.display = el.classList.contains('active') ? '' : 'none';
+});
+</script>
+</body>
+</html>
